@@ -285,7 +285,6 @@ details.como-ler p.nota{margin-top:0}
     <button class="nav-tab active" onclick="goTab('aportes',this)">Aportes</button>
     <button class="nav-tab" onclick="goTab('estoque',this)">Estoque</button>
     <button class="nav-tab" onclick="goTab('canais',this)">Canais</button>
-    <button class="nav-tab" onclick="goTab('vendas',this)">Vendas</button>
     <button class="nav-tab" onclick="goTab('entrega',this)">Entrega</button>
     <button class="nav-tab" onclick="goTab('marketing',this)">Marketing</button>
     <button class="nav-tab" onclick="goTab('financeiro',this)">Financeiro</button>
@@ -328,7 +327,7 @@ details.como-ler p.nota{margin-top:0}
 <!-- ESTOQUE -->
 <div class="tab-panel" id="tab-estoque">
   <div class="ph"><div class="ph-left"><span class="eyebrow">Produto</span><h1 class="ph-title">Estoque</h1>
-    <p class="ph-sub">Só o estoque do site (depósito E-commerce do Bling): quanto sai por mês, o que mais sai, o que está acabando e o que está parado</p></div></div>
+    <p class="ph-sub">Só o estoque do site (depósito E-commerce do Bling): estoque por produto, quanto sai por mês, o que mais sai, o que está acabando e o que está parado</p></div></div>
   <div id="est-corpo" class="pilha"><div class="loading"><span class="spinner"></span></div></div>
   <div id="est-dep" class="pilha"></div>
 </div>
@@ -780,7 +779,7 @@ function esLerContas(rows){
   return {lanc, aportes, aPagar, porFora, saldoIni};
 }
 
-const ES_GIDS = {"aportes-samson": 1223284941, "aportes-resumo": 2005193443, "vendido-recebido": 1561404338, "caixa-destino": 274143959, "gastos-caixa": 1723440195, "caixa-lojas": 1897128924, "itens-vendidos": 1947889357, "metas": 1417611434, "pecas-mes": 1177058407, "top-produtos": 1289325660, "bling-canais": 313503042, "bling-produtos": 1721847727, "bling-estados": 276403026, "extrato-mensal": 460038042, "custos-fixos": 466747987, "balanco": 1075750364, "contas": 1791433843, "indicadores": 642789270, "investimentos": 1391859058, "aportes-uso": 949335279, "estoque": 258549964, "estoque-giro": 1110346614, "estoque-depositos": 1026903426, "producao": 494726412, "em-producao": 1547117559, "proximos-lancamentos": 792734370, "entregas": 1246849529, "trocas": 1711225928, "marketing": 149118948};
+const ES_GIDS = {"aportes-samson": 1223284941, "aportes-resumo": 2005193443, "vendido-recebido": 1561404338, "caixa-destino": 274143959, "gastos-caixa": 1723440195, "caixa-lojas": 1897128924, "itens-vendidos": 1947889357, "metas": 1417611434, "pecas-mes": 1177058407, "top-produtos": 1289325660, "bling-canais": 313503042, "bling-produtos": 1721847727, "bling-estados": 276403026, "extrato-mensal": 460038042, "custos-fixos": 466747987, "balanco": 1075750364, "contas": 1791433843, "indicadores": 642789270, "investimentos": 1391859058, "aportes-uso": 949335279, "estoque": 258549964, "estoque-depositos": 1026903426, "producao": 494726412, "em-producao": 1547117559, "proximos-lancamentos": 792734370, "entregas": 1246849529, "trocas": 1711225928, "marketing": 149118948};
 async function esAba(nome, colsObrigatorias){
   // gviz devolve a 1ª aba quando o nome não existe — por isso confere o cabeçalho
   try{
@@ -967,8 +966,7 @@ const ABAS_DEF = [
   ['uso',      'aportes-uso',     ['item','aportado','utilizado'],   'origem · item · aportado · utilizado · unidade · fonte',                            'Aportes: aportado × utilizado'],
   ['producao', 'producao',        ['mes','pecas_produzidas'],        'mes · pecas_produzidas · custo_mao_de_obra · observacao',                           'Produção: série mensal'],
   ['emprod',   'em-producao',     ['produto','qtd'],                 'produto · qtd · etapa · previsao_entrega',                                          'Produção: em produção agora'],
-  ['giro',     'estoque-giro',    ['produto','estoque','media_mes'], 'produto · estoque · vendido_90d · media_mes · cobertura_meses · variacoes · variacoes_baixas · variacoes_zeradas · preco_medio · fonte', 'Estoque: o que mais sai, estoque baixo e parado (site)'],
-  ['estoque',  'estoque',         ['produto','qtd'],                 'loja · produto · qtd · custo_unit · preco_venda · data_contagem',                   'Estoque inteiro; giro em Vendas'],
+  ['estoque',  'estoque',         ['produto','qtd'],                 'loja · produto · qtd · custo_unit · preco_venda · data_contagem · vendido_90d · media_mes · cobertura_meses · variacoes · variacoes_baixas · variacoes_zeradas · fonte',                   'Estoque inteiro; giro em Vendas'],
   ['itens',    'itens-vendidos',  ['data','produto','qtd'],          'data · canal · produto · qtd · valor',                                              'Vendas: top 5, giro, custo médio; cobertura do Estoque'],
   ['entregas', 'entregas',        ['pedido','tipo','data_aprovado'], 'pedido · tipo (venda, troca, devolucao) · data_aprovado · data_envio · data_entrega · frete_cobrado · frete_pago', 'Entrega inteira'],
   ['marketing','marketing',       ['mes','meta_ads'],                'mes · meta_ads · google_ads · agencia · faturamento_atribuido · observacao',        'Marketing inteiro'],
@@ -1199,44 +1197,48 @@ function vendaDiaria(dias, filtro){ // R$ por dia, últimos N dias completos
   return soma(v, r=>parseFloat(r.total)) / dias;
 }
 function giroRows(){
-  if(!T.giro) return null;
-  return T.giro.map(r=>({produto:(r.produto||'').trim(), est:num(r.estoque), v90:num(r.vendido_90d), mes:num(r.media_mes), cob:num(r.cobertura_meses), nv:num(r.variacoes), baixa:num(r.variacoes_baixas), zero:num(r.variacoes_zeradas), preco:num(r.preco_medio), fonte:(r.fonte||'').trim()})).filter(r=>r.produto && r.est);
+  const src = (T.giro && T.giro.length) ? T.giro : ((T.estoque||[]).some(r=>'media_mes' in r) ? T.estoque : null);
+  if(!src) return null;
+  return src.map(r=>({produto:(r.produto||'').trim(), est:num(r.estoque!=null&&r.estoque!==''?r.estoque:r.qtd), v90:num(r.vendido_90d), mes:num(r.media_mes), cob:num(r.cobertura_meses), nv:num(r.variacoes), baixa:num(r.variacoes_baixas), zero:num(r.variacoes_zeradas), preco:num(r.preco_medio||r.preco_venda), fonte:(r.fonte||'').trim()})).filter(r=>r.produto && r.est);
 }
 function renderEstoque(){
   const el = document.getElementById('est-corpo'); const G = giroRows();
-  if(!G || !G.length){ el.innerHTML = pend({t:'Estoque do site', d:'Peças em estoque por produto, quanto sai por mês, o que está acabando e o que está parado.', dado:'Uma linha por produto: estoque, vendido em 90 dias, média por mês, cobertura e variações', quem:'Bling (depósito E-commerce) e Shopify (venda do site)', onde:'aba <b>estoque-giro</b>'}); return; }
+  if(!G || !G.length){ el.innerHTML = pend({t:'Estoque do site', d:'Peças em estoque por produto, quanto sai por mês, o que está acabando e o que está parado.', dado:'Uma linha por produto: estoque, vendido em 90 dias, média por mês e variações', quem:'Bling (depósito E-commerce) e Shopify (venda do site)', onde:'aba <b>estoque</b>, com as colunas vendido_90d, media_mes e variações'}); return; }
   const f1 = v => v.toFixed(1).replace('.',',');
   const pecas=soma(G,r=>r.est), saiMes=soma(G,r=>r.mes), venda=soma(G,r=>r.est*r.preco), nv=soma(G,r=>r.nv), zero=soma(G,r=>r.zero), baixa=soma(G,r=>r.baixa);
   const fonte=(G.find(r=>r.fonte)||{}).fonte||'';
+  const porEst=[...G].sort((a,b)=>b.est-a.est);
   const top=[...G].sort((a,b)=>b.mes-a.mes).slice(0,10);
-  const acabando=G.filter(r=>r.mes>=5 && r.cob && r.cob<=2).sort((a,b)=>a.cob-b.cob);
-  const parado=G.filter(r=>r.est>=50 && (!r.mes || r.cob>12)).sort((a,b)=>b.est-a.est);
+  const acabando=G.filter(r=>r.mes>=5 && r.est<r.mes*2).sort((a,b)=>a.est/a.mes-b.est/b.mes);
+  const parado=G.filter(r=>r.est>=50 && r.est>r.mes*12).sort((a,b)=>b.est-a.est);
   const furos=G.filter(r=>r.mes>=20 && (r.zero||r.baixa)).sort((a,b)=>(b.zero+b.baixa)/b.nv-(a.zero+a.baixa)/a.nv).slice(0,10);
   const pecasParado=soma(parado,r=>r.est);
-  const cor = c => c<=2?'#b4261c':(c>12?'#8a6d1a':'#1a1a1a');
+  const vendeMes = p => p.mes ? 'vende '+inteiro(p.mes)+'/mês' : 'sem venda';
   el.innerHTML = `<div class="es-aviso" style="font-size:14px;padding:10px 14px">Conta só o estoque do site, que é o contado e lançado no Bling. O estoque das lojas entra quando elas forem contadas.</div>
     <div class="kpi-grid">
       <div class="kpi"><span class="kpi-label">Peças em estoque</span><span class="kpi-value">${inteiro(pecas)}</span><span class="kpi-sub">${G.length} produtos · ${inteiro(nv)} variações de cor e tamanho</span></div>
       <div class="kpi"><span class="kpi-label">Peças que saem por mês</span><span class="kpi-value">${inteiro(saiMes)}</span><span class="kpi-sub">média dos últimos 90 dias no site</span></div>
-      <div class="kpi"><span class="kpi-label">Cobertura</span><span class="kpi-value">${saiMes?f1(pecas/saiMes)+' meses':'—'}</span><span class="kpi-sub">se a produção parasse hoje</span></div>
+      <div class="kpi"><span class="kpi-label">Valor a preço de venda</span><span class="kpi-value">${brl(venda)}</span><span class="kpi-sub">pelo preço do site</span></div>
       <div class="kpi"><span class="kpi-label">Variações sem estoque</span><span class="kpi-value">${inteiro(zero)}</span><span class="kpi-sub">e ${inteiro(baixa)} com 5 peças ou menos</span></div>
     </div>
+    <div class="section"><div class="section-hd"><div><div class="section-title">Estoque por produto</div><div class="section-sub">Peças em estoque, do maior para o menor · ${G.length} produtos</div></div></div><div class="hbar-wrap wide" id="est-produtos"></div></div>
     <div class="two-col">
       <div class="section"><div class="section-hd"><div><div class="section-title">As peças que mais saem</div><div class="section-sub">Média de peças vendidas por mês</div></div></div><div class="hbar-wrap wide" id="est-top"></div></div>
-      <div class="section"><div class="section-hd"><div><div class="section-title">Estoque baixo: acaba em até 2 meses</div><div class="section-sub">${acabando.length} produtos · meses de venda que o estoque cobre</div></div></div><div class="hbar-wrap wide" id="est-baixo"></div></div>
+      <div class="section"><div class="section-hd"><div><div class="section-title">Estoque baixo</div><div class="section-sub">${acabando.length} produtos com menos peças em estoque do que vendem em 2 meses</div></div></div><div class="hbar-wrap wide" id="est-baixo"></div></div>
     </div>
     <div class="two-col">
-      <div class="section"><div class="section-hd"><div><div class="section-title">Estoque parado: mais de 12 meses de venda</div><div class="section-sub">${parado.length} produtos · ${inteiro(pecasParado)} peças (${pct(pecasParado,pecas)} do estoque)</div></div></div><div class="hbar-wrap wide" id="est-parado"></div></div>
+      <div class="section"><div class="section-hd"><div><div class="section-title">Estoque parado</div><div class="section-sub">${parado.length} produtos com mais peças do que vendem em 1 ano · ${inteiro(pecasParado)} peças (${pct(pecasParado,pecas)} do estoque)</div></div></div><div class="hbar-wrap wide" id="est-parado"></div></div>
       <div class="section"><div class="section-hd"><div><div class="section-title">Furos de grade nos que mais vendem</div><div class="section-sub">Variações sem estoque ou com até 5 peças, nos produtos que vendem 20 ou mais por mês</div></div></div><div class="hbar-wrap wide" id="est-furos"></div></div>
     </div>
-    <div class="section"><div class="section-hd"><div><div class="section-title">Produtos</div><div class="section-sub">Ordenados pelo que mais sai</div></div></div>
-      <div class="table-wrap es-scroll"><table><thead><tr><th>Produto</th><th class="r">Em estoque</th><th class="r">Vendido (90 d)</th><th class="r">Média por mês</th><th class="r">Cobertura</th><th class="r">Variações</th><th class="r">Sem estoque</th><th class="r">Até 5 peças</th><th class="r">A preço de venda</th></tr></thead><tbody>${
-        [...G].sort((a,b)=>b.mes-a.mes).map(p=>`<tr><td>${p.produto}</td><td class="r">${inteiro(p.est)}</td><td class="r">${inteiro(p.v90)}</td><td class="r">${f1(p.mes)}</td><td class="r" style="color:${cor(p.cob)}">${p.mes?f1(p.cob)+' meses':'sem venda'}</td><td class="r">${inteiro(p.nv)}</td><td class="r">${inteiro(p.zero)}</td><td class="r">${inteiro(p.baixa)}</td><td class="r">${brl(p.est*p.preco)}</td></tr>`).join('')}</tbody>
-        <tfoot><tr><td>Total</td><td class="r">${inteiro(pecas)}</td><td class="r">${inteiro(soma(G,r=>r.v90))}</td><td class="r">${inteiro(saiMes)}</td><td class="r">${saiMes?f1(pecas/saiMes)+' meses':'—'}</td><td class="r">${inteiro(nv)}</td><td class="r">${inteiro(zero)}</td><td class="r">${inteiro(baixa)}</td><td class="r">${brl(venda)}</td></tr></tfoot></table></div>
+    <div class="section"><div class="section-hd"><div><div class="section-title">Produtos</div><div class="section-sub">Do maior estoque para o menor</div></div></div>
+      <div class="table-wrap es-scroll"><table><thead><tr><th>Produto</th><th class="r">Em estoque</th><th class="r">% do estoque</th><th class="r">Vendido (90 d)</th><th class="r">Média por mês</th><th class="r">Variações</th><th class="r">Sem estoque</th><th class="r">Até 5 peças</th><th class="r">A preço de venda</th></tr></thead><tbody>${
+        porEst.map(p=>`<tr><td>${p.produto}</td><td class="r"><b>${inteiro(p.est)}</b></td><td class="r">${pct(p.est,pecas)}</td><td class="r">${inteiro(p.v90)}</td><td class="r">${f1(p.mes)}</td><td class="r">${inteiro(p.nv)}</td><td class="r">${inteiro(p.zero)}</td><td class="r">${inteiro(p.baixa)}</td><td class="r">${brl(p.est*p.preco)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td>Total</td><td class="r">${inteiro(pecas)}</td><td class="r">100%</td><td class="r">${inteiro(soma(G,r=>r.v90))}</td><td class="r">${inteiro(saiMes)}</td><td class="r">${inteiro(nv)}</td><td class="r">${inteiro(zero)}</td><td class="r">${inteiro(baixa)}</td><td class="r">${brl(venda)}</td></tr></tfoot></table></div>
       <p class="nota">${fonte} · O custo das peças ainda não está no cadastro: por isso o estoque aparece a preço de venda.</p></div>`;
+  hBars('est-produtos', porEst.map(p=>({label:p.produto, value:p.est, fmt:inteiro(p.est)+' pç'})));
   hBars('est-top', top.map(p=>({label:p.produto, value:p.mes, fmt:inteiro(p.mes)+' por mês'})));
-  hBars('est-baixo', acabando.map(p=>({label:p.produto, value:p.cob, fmt:f1(p.cob)+' meses · '+inteiro(p.est)+' pç'})), ()=> '#b4261c');
-  hBars('est-parado', parado.slice(0,10).map(p=>({label:p.produto, value:p.est, fmt:inteiro(p.est)+' pç · '+(p.mes?f1(p.cob)+' meses':'sem venda')})), ()=> '#8a6d1a');
+  hBars('est-baixo', acabando.map(p=>({label:p.produto, value:p.est, fmt:inteiro(p.est)+' pç · '+vendeMes(p)})), ()=> '#b4261c');
+  hBars('est-parado', parado.slice(0,10).map(p=>({label:p.produto, value:p.est, fmt:inteiro(p.est)+' pç · '+vendeMes(p)})), ()=> '#8a6d1a');
   hBars('est-furos', furos.map(p=>({label:p.produto, value:(p.zero+p.baixa)/p.nv*100, fmt:(p.zero+p.baixa)+' de '+p.nv})), ()=> '#b26d12');
 }
 
