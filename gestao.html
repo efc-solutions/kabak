@@ -2143,7 +2143,7 @@ function dadosAjustes(){
 /* ── encaixe nas abas ── */
 (function(){
   const w=(k,f)=>{ const o=RENDER[k]; RENDER[k]=()=>{ try{o&&o();}catch(e){console.error(k,e);} try{f();}catch(e){console.error(k+' ajustes',e);} }; };
-  w('canais', canaisAjustes); w('vendas', vendasAjustes); RENDER.estoque=()=>{ const e=document.getElementById('est-corpo'); if(e) e.innerHTML=''; estoqueAjustes(); }; w('resultado', resultadoAjustes); w('financeiro', financeiroAjustes); w('dados', dadosAjustes);
+  w('canais', canaisAjustes); w('vendas', vendasAjustes); RENDER.estoque=()=>{ renderEstoque(); const d=document.getElementById('est-dep'); if(d) d.innerHTML=''; }; w('resultado', resultadoAjustes); w('financeiro', financeiroAjustes); w('dados', dadosAjustes);
   RENDER.producao=renderProducao; RENDER.entrega=renderEntrega; RENDER.marketing=renderMarketing;
 })();
 
