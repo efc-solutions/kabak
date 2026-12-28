@@ -459,7 +459,7 @@ function corCanal(c=''){
 }
 const brl  = v => (parseFloat(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 const brl2 = v => (parseFloat(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const pct  = (n,t) => t ? ((n/t)*100).toFixed(1)+'%' : '—';
+const pct  = (n,t) => t ? ((n/t)*100).toFixed(1).replace('.',',')+'%' : '—';
 const SHEET_ID = '1nwloG1UoLwx9HuzEvnP8xogdV0SnUM8i3qqCp4C1wB4';
 const SHEET_GIDS = {
   'vendas-diarias':   '1467733707',
@@ -712,8 +712,8 @@ function esCategoria(desc, ehEntrada){
     if(/MERCADO ?LIVRE/.test(d))return ['entrada','Repasse Mercado Livre'];
     return ['entrada','Outras entradas'];
   }
-  const R=[[/TRAFEGO/,'Anúncio (tráfego)'],[/TIT+ANIUM/,'Agência (Titanium)'],[/FRENET|TRANSPORTADORA|CORREIOS/,'Frete'],[/ALUGUEL/,'Aluguel'],
-    [/VIVO|INTERNET|CEMIG|COPASA|ENERGIA|AGUA/,'Contas de consumo'],[/\bDAS\b|INSS|FAZENDA|FAZEENDA|IMPOSTO/,'Impostos'],[/CONTADOR/,'Contador'],
+  const R=[[/TRAFEGO/,'Anúncio (tráfego)'],[/TIT+ANIUM/,'Agência (Titanium)'],[/OFICINA/,'Produção (oficinas de costura)'],[/FRENET|FRENTET|FRETE|TRANSPORTADORA|CORREIOS/,'Frete'],[/REEMBOLSO CARTAO/,'Cartão: tráfego e apps'],[/DOMINGO|FREE ?LANCER|FREELA|CESTA|REEMBOLSO GERENTE/,'Equipe'],[/ALUGUEL/,'Aluguel'],
+    [/VIVO|INTERNET|CEMIG|COPASA|ENERGIA|AGUA/,'Contas de consumo'],[/\bDAS\b|INSS|FGTS|FAZENDA|FAZEENDA|IMPOSTO/,'Impostos'],[/CONTADOR/,'Contador'],
     [/BLING|RD STATION|TROQUE|TREINAMENTO|SHOPIFY/,'Sistemas'],[/MAO DE OBRA/,'Mão de obra'],[/PAGAMENTOS DA EQUIPE|PROLABORE|PRO LABORE/,'Equipe'],
     [/DUDA|SALARIO|FOLHA/,'Equipe'],[/FACHADA/,'Obra loja Pouso Alegre'],[/FORMOSA|MANEQUIM/,'Material loja'],[/CAIXA ECONOMICA/,'Impostos'],[/CARTAO/,'Cartão: tráfego e apps'],[/TECIDO/,'Tecido']];
   for(const [rx,c] of R) if(rx.test(d)) return ['saida',c];
@@ -964,21 +964,21 @@ const ABAS_DEF = [
   // id em T, nome da aba, colunas obrigatórias, colunas completas, o que alimenta
   ['ind',      'indicadores',     ['chave','valor'],                 'chave · valor · unidade · fonte · atualizado_em',                                   'Números únicos de Aportes, Produção, Entrega e Financeiro'],
   ['uso',      'aportes-uso',     ['item','aportado','utilizado'],   'origem · item · aportado · utilizado · unidade · fonte',                            'Aportes: aportado × utilizado'],
-  ['producao', 'producao',        ['mes','pecas_produzidas'],        'mes · pecas_produzidas · custo_mao_de_obra · observacao',                           'Produção: série mensal'],
-  ['emprod',   'em-producao',     ['produto','qtd'],                 'produto · qtd · etapa · previsao_entrega',                                          'Produção: em produção agora'],
-  ['estoque',  'estoque',         ['produto','qtd'],                 'loja · produto · qtd · custo_unit · preco_venda · data_contagem · vendido_90d · media_mes · cobertura_meses · variacoes · variacoes_baixas · variacoes_zeradas · fonte',                   'Estoque inteiro; giro em Vendas'],
-  ['itens',    'itens-vendidos',  ['data','produto','qtd'],          'data · canal · produto · qtd · valor',                                              'Vendas: top 5, giro, custo médio; cobertura do Estoque'],
-  ['entregas', 'entregas',        ['pedido','tipo','data_aprovado'], 'pedido · tipo (venda, troca, devolucao) · data_aprovado · data_envio · data_entrega · frete_cobrado · frete_pago', 'Entrega inteira'],
+  ['producao', 'producao',        ['mes','pecas_produzidas'],        'mes · pecas_produzidas · custo_mao_de_obra · observacao',                           'Sem uso desde que a aba Produção saiu'],
+  ['emprod',   'em-producao',     ['produto','qtd'],                 'produto · qtd · etapa · previsao_entrega',                                          'Sem uso desde que a aba Produção saiu'],
+  ['estoque',  'estoque',         ['produto','qtd'],                 'loja · produto · qtd · custo_unit · preco_venda · data_contagem · vendido_90d · media_mes · cobertura_meses · variacoes · variacoes_baixas · variacoes_zeradas · fonte',                   'Estoque inteiro'],
+  ['itens',    'itens-vendidos',  ['data','produto','qtd'],          'data · canal · produto · qtd · valor',                                              'Peças vendidas por produto (reserva; sem uso direto desde que a aba Vendas saiu)'],
+  ['entregas', 'entregas',        ['pedido','tipo','data_aprovado'], 'pedido · tipo (venda, troca, devolucao) · data_aprovado · data_envio · data_entrega · frete_cobrado · frete_pago', 'Entrega: tempo do pagamento ao envio e à entrega'],
   ['marketing','marketing',       ['mes','meta_ads'],                'mes · meta_ads · google_ads · agencia · faturamento_atribuido · observacao',        'Marketing inteiro'],
   ['metas',    'metas',           ['mes','canal','meta'],            'mes · canal · meta',                                                                'Canais: real × planejado'],
   ['extrato',  'extrato-mensal',  ['mes','tipo','categoria','valor'], 'mes · tipo (entrada, saida, saldo) · categoria · valor · lancamentos',            'Financeiro: fluxo de caixa pelo extrato bancário'],
-  ['pecas',    'pecas-mes',       ['mes','canal','pecas'],           'mes · canal · pedidos · pecas · valor · fonte',                                     'Vendas e Resultado: peças vendidas, custo por peça'],
-  ['top',      'top-produtos',    ['mes','produto','pecas'],         'mes · posicao · produto · pecas · valor',                                           'Vendas: produto mais vendido por mês'],
+  ['pecas',    'pecas-mes',       ['mes','canal','pecas'],           'mes · canal · pedidos · pecas · valor · fonte',                                     'Canais e Resultado: peças vendidas, custo das peças'],
+  ['top',      'top-produtos',    ['mes','produto','pecas'],         'mes · posicao · produto · pecas · valor',                                           'Sem uso desde que a aba Vendas saiu'],
   ['balanco',  'balanco',         ['grupo','item'],                  'grupo (ativo, passivo) · conta · item · valor · data_base · fonte · status',        'Financeiro: ativo e passivo'],
-  ['lancprod', 'proximos-lancamentos', ['quando','lancamento'],      'quando · lancamento · o_que · status · fonte',                                      'Produção: próximos lançamentos'],
-  ['blingCan', 'bling-canais',    ['periodo','canal','pecas'],       'periodo (2026-06 ou 2026-06-01 a 2026-10-08) · canal · pedidos · pecas · valor · frete · fonte', 'Vendas: peças por canal pelo dashboard do Bling (inclui o site)'],
-  ['blingProd','bling-produtos',  ['periodo','produto','pecas'],     'periodo · posicao · produto · pecas · valor · custo_cadastrado',                    'Vendas: produtos mais vendidos em todos os canais'],
-  ['blingUF',  'bling-estados',   ['periodo','estado','pecas'],      'periodo · estado · pedidos · pecas · valor · frete_medio',                          'Vendas: venda online por estado'],
+  ['lancprod', 'proximos-lancamentos', ['quando','lancamento'],      'quando · lancamento · o_que · status · fonte',                                      'Sem uso desde que a aba Produção saiu'],
+  ['blingCan', 'bling-canais',    ['periodo','canal','pecas'],       'periodo (2026-06 ou 2026-06-01 a 2026-10-08) · canal · pedidos · pecas · valor · frete · fonte', 'Sem uso desde que a aba Vendas saiu'],
+  ['blingProd','bling-produtos',  ['periodo','produto','pecas'],     'periodo · posicao · produto · pecas · valor · custo_cadastrado',                    'Sem uso desde que a aba Vendas saiu'],
+  ['blingUF',  'bling-estados',   ['periodo','estado','pecas'],      'periodo · estado · pedidos · pecas · valor · frete_medio',                          'Sem uso desde que a aba Vendas saiu'],
   ['estDep',   'estoque-depositos', ['deposito','pecas'],           'deposito · pecas · custo · valor_venda · data · fonte',                             'Estoque: peças, custo e valor por depósito (Bling)'],
   ['trocas',   'trocas',          ['grupo','item','valor'],          'grupo (motivo-devolucao, motivo-troca, reembolso, tipo) · mes · item · valor · quantidade', 'Entrega: trocas e devoluções (TroqueCommerce)'],
   ['apS',      'aportes-samson',  ['data','valor','situacao'],      'data · tipo · categoria · documento · fornecedor · descricao · quilos · valor · situacao', 'Aportes: extrato consolidado dos aportes do Samson (planilha aceita em 04/12)'],
@@ -1470,16 +1470,16 @@ function renderFinanceiro(){
       saldoCard=`<div class="kpi"><span class="kpi-label">Saldo em conta · estimado</span><span class="kpi-value">${brl(SC.valor+e+a_+CH-s_)}</span><span class="kpi-sub">saldo inicial de ${dBR(d0)} na planilha da Kris (${brl(SC.valor)}) + entradas e aportes − saídas pagas desde ${dBR(d0)}${CH?` + cheques do Samson depositados em 01/10 (${brl(CH)})`:''} · confirmar com o extrato</span></div>`; }
     document.getElementById('fin-kpis').innerHTML = `
       <div class="kpi"><span class="kpi-label">Entradas da operação</span><span class="kpi-value">${brl(tE)}</span><span class="kpi-sub">site e lojas, sem aportes</span></div>
-      <div class="kpi"><span class="kpi-label">Aportes recebidos</span><span class="kpi-value">${brl(tAT)}</span><span class="kpi-sub">${tMO?`dos quais ${brl(tMO)} repassados direto à mão de obra da confecção`:'entradas de investimento'}</span></div>
-      <div class="kpi"><span class="kpi-label">Saídas da operação</span><span class="kpi-value">${brl(tS)}</span><span class="kpi-sub">pagas · sem a mão de obra repassada do aporte</span></div>
+      <div class="kpi"><span class="kpi-label">Aportes recebidos</span><span class="kpi-value">${brl(tAT)}</span><span class="kpi-sub">${tMO?`a mão de obra paga à confecção (${brl(tMO)}) fica fora das saídas da operação`:'entradas de investimento'}</span></div>
+      <div class="kpi"><span class="kpi-label">Saídas da operação</span><span class="kpi-value">${brl(tS)}</span><span class="kpi-sub">pagas · sem a mão de obra da confecção</span></div>
       <div class="kpi"><span class="kpi-label">Resultado da operação</span><span class="kpi-value ${tE-tS>=0?'es-pos':'es-neg'}">${brl(tE-tS)}</span><span class="kpi-sub">entradas da operação − saídas da operação</span></div>
       <div class="kpi"><span class="kpi-label">Salários, equipe e pró-labore</span><span class="kpi-value">${brl(eq)}</span><span class="kpi-sub">${pct(eq,tS)} das saídas da operação</span></div>
       <div class="kpi"><span class="kpi-label">A pagar</span><span class="kpi-value">${brl(aP)}</span><span class="kpi-sub">${AP.length} contas sem pagamento até o fim de ${mesLbl(esHoje().slice(0,7))}</span></div>
       ${saldoCard}`;
-    document.getElementById('fin-fluxo').innerHTML = `<table><thead><tr><th>Mês</th><th class="r">Entradas da operação</th><th class="r">Saídas da operação</th><th class="r">Resultado da operação</th><th class="r">Aportes livres</th><th class="r">Aporte repassado à mão de obra</th><th class="r">Variação do caixa</th></tr></thead><tbody>${
-      meses.map(m=>`<tr><td>${mesLbl(m)}</td><td class="r">${brl(ent(m))}</td><td class="r">${brl(sai(m))}</td><td class="r ${ent(m)-sai(m)>=0?'es-pos':'es-neg'}">${brl(ent(m)-sai(m))}</td><td class="r">${brl(apo(m))}</td><td class="r">${mom(m)?brl(mom(m)):'—'}</td><td class="r ${ent(m)+apo(m)-sai(m)>=0?'es-pos':'es-neg'}">${brl(ent(m)+apo(m)-sai(m))}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td>Total</td><td class="r">${brl(tE)}</td><td class="r">${brl(tS)}</td><td class="r">${brl(tE-tS)}</td><td class="r">${brl(tA)}</td><td class="r">${brl(tMO)}</td><td class="r">${brl(tE+tA-tS)}</td></tr></tfoot></table>
-      <p class="nota">Cada conta entra no mês a que se refere (competência): o que está na aba de setembro da planilha da Kris conta em setembro, mesmo pago em outubro, e salários e pró-labore pagos até o dia 10 contam no mês anterior. O aporte do Samson para a mão de obra da confecção entra e sai no mesmo dia: conta só como aporte e não entra nas saídas nem no resultado da operação. Variação do caixa = resultado da operação + aportes livres. Só entram os meses lançados no controle de contas; os anteriores estão no fluxo pelo extrato.</p>`;
+    document.getElementById('fin-fluxo').innerHTML = `<table><thead><tr><th>Mês</th><th class="r">Entradas da operação</th><th class="r">Saídas da operação</th><th class="r">Resultado da operação</th><th class="r">Aportes recebidos</th><th class="r">(−) Mão de obra paga à confecção</th><th class="r">Variação do caixa</th></tr></thead><tbody>${
+      meses.map(m=>`<tr><td>${mesLbl(m)}</td><td class="r">${brl(ent(m))}</td><td class="r">${brl(sai(m))}</td><td class="r ${ent(m)-sai(m)>=0?'es-pos':'es-neg'}">${brl(ent(m)-sai(m))}</td><td class="r">${apoT(m)?brl(apoT(m)):'—'}</td><td class="r">${mom(m)?brl(-mom(m)):'—'}</td><td class="r ${ent(m)+apo(m)-sai(m)>=0?'es-pos':'es-neg'}">${brl(ent(m)+apo(m)-sai(m))}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td>Total</td><td class="r">${brl(tE)}</td><td class="r">${brl(tS)}</td><td class="r">${brl(tE-tS)}</td><td class="r">${brl(tAT)}</td><td class="r">${brl(-tMO)}</td><td class="r">${brl(tE+tA-tS)}</td></tr></tfoot></table>
+      <p class="nota">Cada conta entra no mês a que se refere (competência): o que está na aba de setembro da planilha da Kris conta em setembro, mesmo pago em outubro, e salários e pró-labore pagos até o dia 10 contam no mês anterior. As parcelas da mão de obra à confecção pagam produção já feita: ficam fora das saídas e do resultado da operação e aparecem na coluna própria. Variação do caixa = resultado da operação + aportes recebidos − mão de obra paga à confecção. Só entram os meses lançados no controle de contas; os anteriores estão no fluxo pelo extrato.</p>`;
     const cats={}; L.filter(l=>l.tipo==='saida').forEach(l=>cats[l.categoria]=(cats[l.categoria]||0)+l.valor);
     const cl=Object.entries(cats).map(([label,value])=>({label,value,fmt:brl(value)+' · '+pct(value,tS)})).sort((a,b)=>b.value-a.value);
     document.getElementById('fin-cat-sub').textContent = `${cl.length} categorias · ${meses.map(mesLbl).join(', ')}`;
@@ -1502,8 +1502,8 @@ function renderFinanceiro(){
    ESTRATÉGIA (espaço reservado)
 ══════════════════════════════════════════ */
 function renderEstrategia(){
-  // base: estoque da planilha (se carregou) ou contagem de 31/08
-  const E = estoqueRows();
+  // base: contagem das lojas a custo (31/08); a aba estoque hoje só tem o site, sem custo, e não serve para este estudo
+  const E0 = estoqueRows(), E = (E0 && E0.every(r=>r.custo>0) && !E0.every(r=>/site/i.test(r.loja))) ? E0 : null;
   const pecas = E ? soma(E,r=>r.qtd) : 123635, custoT = E ? soma(E,r=>r.qtd*r.custo) : 1560481, vendaT = E ? soma(E,r=>r.qtd*r.preco) : 3814676;
   const custo = custoT/pecas, pOutlet = vendaT/pecas;
   const DED = 0.10;                       // premissa: imposto + taxa de cartão sobre a venda
@@ -1567,13 +1567,13 @@ function renderEstrategia(){
 ══════════════════════════════════════════ */
 function renderDados(){
   const base = [
-    ['vendas-diarias', D.canais?.length, 'Canais, Vendas, Financeiro'], ['shopify-diario', D.shopify?.length, 'Canais (site), Marketing'], ['pedidos', D.pedidos?.length, 'Canais'],
-    ['investimentos', D.inv?.length, 'Aportes'], ['contas', FIN.ok ? FIN.lanc.length+FIN.aPagar.length+FIN.aportes.length : 0, 'Financeiro, frete em Entrega'], ['custos-fixos', CUSTOS.length, 'Canais: resultado por loja'],
+    ['vendas-diarias', D.canais?.length, 'Canais, Resultado, Financeiro'], ['shopify-diario', D.shopify?.length, 'Canais (site), Marketing'], ['pedidos', D.pedidos?.length, 'Canais'],
+    ['investimentos', D.inv?.length, 'Aportes'], ['contas', FIN.ok ? FIN.lanc.length+FIN.aPagar.length+FIN.aportes.length : 0, 'Financeiro, frete em Entrega'], ['custos-fixos', CUSTOS.length, 'Resultado: custos fixos por loja'],
   ];
   const novas = ABAS_DEF.map(a=>[a[1], a[0]==='ind' ? Object.keys(IND).length : (T[a[0]]?T[a[0]].length:0), a[4], a[3]]);
   const okN = novas.filter(n=>n[1]).length, indOk = IND_DEF.filter(d=>IND[d[0]]).length;
   document.getElementById('dad-kpis').innerHTML = `
-    <div class="kpi"><span class="kpi-label">Abas da base carregadas</span><span class="kpi-value">${base.filter(b=>b[1]).length} de ${base.length}</span><span class="kpi-sub">atualizadas pela base diária</span></div>
+    <div class="kpi"><span class="kpi-label">Abas da base carregadas</span><span class="kpi-value">${base.filter(b=>b[1]).length} de ${base.length}</span><span class="kpi-sub">a base diária do Gassen está parada desde 22/12; dezembro foi lançado à mão em 28/12</span></div>
     <div class="kpi"><span class="kpi-label">Abas novas preenchidas</span><span class="kpi-value">${okN} de ${novas.length}</span><span class="kpi-sub">criadas na mesma planilha</span></div>
     <div class="kpi"><span class="kpi-label">Indicadores preenchidos</span><span class="kpi-value">${indOk} de ${IND_DEF.length}</span><span class="kpi-sub">aba indicadores</span></div>`;
   const st = n => n ? `<span class="kpi-tag pos">${inteiro(n)} linhas</span>` : `<span class="kpi-tag warn">A preencher</span>`;
@@ -1609,7 +1609,7 @@ async function init(){
     try{
       let txt = JSON.stringify(await safeCSV('status')); const m = txt.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2})/);
       const ult = vendasCanais().map(r=>r.data).filter(Boolean).sort().pop();
-      document.getElementById('upd-base').innerHTML = (m?`Base atualizada em ${m[1].slice(0,5)} às ${m[2]}`:'') + (ult?`<br>Última venda: ${dBR(ult).slice(0,5)}`:'');
+      const falhou = /Erro|❌/.test(txt); document.getElementById('upd-base').innerHTML = (m?(falhou?`Importação automática com erro (${m[1].slice(0,5)} ${m[2]})`:`Base atualizada em ${m[1].slice(0,5)} às ${m[2]}`):'') + (ult?`<br>Última venda: ${dBR(ult).slice(0,5)}`:'');
     }catch(e){}
     if(!canaisN.length && !inv.length) aviso('Os dados não carregaram da planilha Kabak - Base. Confira se ela continua compartilhada como "Qualquer pessoa com o link pode ver" e recarregue a página.');
   }catch(e){ console.error('init', e); aviso('Erro ao carregar os dados: '+e.message); }
@@ -1663,7 +1663,7 @@ function renderPecasTop(){
 }
 
 /* ── Canais: projeção do mês × meta ── */
-const grupoMeta = c => /shopee|mercado|tiktok|marketplace/i.test(c) ? 'Shopee' : c;
+const grupoMeta = c => /shopee|tiktok/i.test(c) ? 'Shopee' : (/mercado ?livre/i.test(c) ? 'Mercado Livre' : c);
 function renderProjMeta(){
   const el = document.getElementById('can-projmeta'); if(!el) return;
   const V = vendasCanais(), VM0 = vendasMesCanal(), mesAtual = esHoje().slice(0,7);
@@ -1684,15 +1684,15 @@ function renderProjMeta(){
     // meta pela variação %: último mês fechado × (1 + variação média mês a mês dos últimos 3 meses fechados)
     const serie = fechT.slice(-4).map(m=>vm(g,m)), vars=[];
     for(let i=1;i<serie.length;i++) if(serie[i-1]>0 && serie[i]>0) vars.push(serie[i]/serie[i-1]-1);
-    const ultF = serie[serie.length-1]||0, vMed = vars.length ? soma(vars,v=>v)/vars.length : null;
-    const metaVar = ultF && vMed!=null ? ultF*(1+vMed) : 0;
+    const ultF = serie[serie.length-1]||0, vMed = vars.length ? Math.max(-VAR_TETO, Math.min(VAR_TETO, soma(vars,v=>v)/vars.length)) : null;
+    const metaVar = ultF>=10000 && vMed!=null ? ultF*(1+vMed) : 0;
     return {g, real, dia, proj, ref, meta, metaVar, vMed}; }).filter(x=>x.real||x.meta||x.ref&&x.proj);
   const tot = k => soma(L,x=>x[k]);
   const pctCel = (p,m) => m ? `<td class="r ${p>=m?'es-pos':'es-neg'}">${pct(p,m)}</td>` : '<td class="r">—</td>';
   el.innerHTML = `<div class="table-wrap"><table class="tb-compacta"><thead><tr><th>Canal</th><th class="r">Realizado até ${ult?dBR(ult).slice(0,5):'—'}</th><th class="r">No ritmo atual, até o fim do mês</th><th class="r">Projeção (04/10)</th><th class="r">Ritmo ÷ projeção</th><th class="r">Meta (variação %)</th><th class="r">Ritmo ÷ meta</th><th class="r">Média ${fech.length?mesCurto(fech[0])+'–'+mesCurto(fech[fech.length-1]):''}</th></tr></thead><tbody>${
-    L.map(x=>`<tr><td style="white-space:nowrap"><span class="sw" style="background:${corCanal(x.g)}"></span><b>${x.g}</b></td><td class="r">${brl(x.real)}</td><td class="r"><b>${brl(x.proj)}</b><small>${brl(x.dia)}/dia</small></td><td class="r">${x.meta?brl(x.meta):nPend('a definir')}</td>${pctCel(x.proj,x.meta)}<td class="r">${x.metaVar?brl(x.metaVar):'—'}<small>${x.vMed!=null?(x.vMed>=0?'+':'')+(x.vMed*100).toFixed(0)+'% ao mês':'sem histórico'}</small></td>${pctCel(x.proj,x.metaVar)}<td class="r">${x.ref?brl(x.ref):'—'}</td></tr>`).join('')}</tbody>
+    L.map(x=>`<tr><td style="white-space:nowrap"><span class="sw" style="background:${corCanal(x.g)}"></span><b>${x.g}</b></td><td class="r">${brl(x.real)}</td><td class="r"><b>${brl(x.proj)}</b><small>${brl(x.dia)}/dia</small></td><td class="r">${x.meta?brl(x.meta):nPend('a definir')}</td>${pctCel(x.proj,x.meta)}<td class="r">${x.metaVar?brl(x.metaVar):'—'}<small>${x.metaVar?(x.vMed>=0?'+':'')+(x.vMed*100).toFixed(0)+'% ao mês':'sem histórico suficiente'}</small></td>${pctCel(x.proj,x.metaVar)}<td class="r">${x.ref?brl(x.ref):'—'}</td></tr>`).join('')}</tbody>
     <tfoot><tr><td>Total</td><td class="r">${brl(tot('real'))}</td><td class="r">${brl(tot('proj'))}</td><td class="r">${tot('meta')?brl(tot('meta')):'—'}</td>${pctCel(tot('proj'),tot('meta'))}<td class="r">${brl(tot('metaVar'))}</td>${pctCel(tot('proj'),tot('metaVar'))}<td class="r">${brl(tot('ref'))}</td></tr></tfoot></table></div>
-    <p class="nota"><b>Ritmo atual</b> = realizado no mês + ritmo por dia dos últimos 30 dias × ${rest} dias que faltam, sem sazonalidade (Black Friday fora). <b>Projeção (04/10)</b>: valores da reunião de 04/10, aba metas. <b>Meta (variação %)</b>: último mês fechado × (1 + variação média mês a mês dos últimos 3 meses fechados) de cada canal. Marketplace = Shopee, Mercado Livre e TikTok.</p>`;
+    <p class="nota"><b>Ritmo atual</b> = realizado no mês + ritmo por dia dos últimos 30 dias × ${rest} dias que faltam, sem sazonalidade (Black Friday fora). <b>Projeção (04/10)</b>: valores da reunião de 04/10, aba metas. <b>Meta (variação %)</b>: último mês fechado × (1 + variação média mês a mês dos últimos 3 meses fechados) de cada canal. Shopee inclui TikTok; Mercado Livre em linha própria. A variação tem teto de ${VAR_TETO*100}% ao mês, como na tabela mês a mês.</p>`;
 }
 
 /* ── Produção: próximos lançamentos ── */
@@ -1740,23 +1740,38 @@ function renderResultado(){
   const ext = re => soma(EX.filter(r=>r.mes===ref && r.tipo==='saida' && re.test(r.cat)), r=>r.v);
   const MK = (T.marketing||[]).map(r=>({mes:normMes(r.mes), midia:num(r.meta_ads)+num(r.google_ads)})).find(r=>r.mes===ref);
   const fat = soma(VM.filter(x=>x.mes===ref),x=>x.total), fatSite = soma(VM.filter(x=>x.mes===ref && /site/i.test(x.canal)),x=>x.total);
-  const pc = pecasMes(ref), pcSite = pecasSite(ref)||0, cmvL = pc*CUSTO_PECA, cmvS = pcSite*CUSTO_PECA_NOVA, cmv = cmvL+cmvS;
+  const pc = pecasMes(ref), pcSite = pecasSite(ref)||0, cmvL = pc*CUSTO_PECA, cmvS = pcSite*CUSTO_PECA_NOVA, cmvDoc = cmvL+cmvS;
+  // vendas sem contagem de peças (canal sem relatório de itens, ou itens só até um dia do mês): custo estimado na mesma proporção das vendas contadas
+  const vSite = soma((T.pecas||[]).filter(r=>normMes(r.mes)===ref && /site/i.test(r.canal||'')), r=>num(r.valor));
+  const cobertoV = Math.min(fat, soma(P.filter(r=>r.mes===ref), r=>r.valor) + vSite), semV = Math.max(0, fat-cobertoV);
+  const semCanais = [...new Set(VM.filter(x=>x.mes===ref && x.total>0).map(x=>x.canal))].filter(c=> /site/i.test(c) ? !pcSite : !P.some(r=>r.mes===ref && r.canal===c));
+  const parciais = (T.pecas||[]).filter(r=>normMes(r.mes)===ref && /(até|desde) \d/.test(r.fonte||'')).map(r=>(r.canal||'').trim()+' '+(r.fonte.match(/(até|desde) \d[^\s,;)]*/)||[''])[0]);
+  const cmvSem = (semV > 0.03*fat && cobertoV>0) ? semV*(cmvDoc/cobertoV) : 0, cmv = cmvDoc + cmvSem;
   const fatSh = soma(VM.filter(x=>x.mes===ref && /shopee/i.test(x.canal)),x=>x.total), pcSh = (P.find(r=>r.mes===ref&&/shopee/i.test(r.canal))||{}).pecas||0, taxa = 0.20*fatSh + 4*pcSh;
   const midiaCt = FIN.ok ? soma((FIN.lanc||[]).filter(l=>l.tipo==='saida' && (l.comp||(l.data||'').slice(0,7))===ref && /an[uú]ncio|tr[aá]fego/i.test(l.categoria||'')), l=>l.valor) : 0;
-  const diasMes = new Date(+ref.slice(0,4), +ref.slice(5,7), 0).getDate(), diaAt = parcial && ultVenda ? +ultVenda.slice(8,10) : diasMes, fatorCF = parcial ? diaAt/diasMes : 1;
-  const cfMes = soma(CF,c=>c.valor), cfT = cfMes*fatorCF, midia = MK&&MK.midia ? MK.midia : midiaCt, midiaFonte = MK&&MK.midia ? 'relatório da Titanium (aba marketing)' : 'tráfego pago no mês, pelo controle de contas';
+  const diasMes = new Date(+ref.slice(0,4), +ref.slice(5,7), 0).getDate(), diaAt = parcial && ultVenda ? +ultVenda.slice(8,10) : diasMes, fatorCF = parcial && cfRef ? diaAt/diasMes : 1;
+  const cfMes = soma(CF,c=>c.valor), cfT = cfMes*fatorCF, midia = MK&&MK.midia ? MK.midia : midiaCt, midiaFonte = MK&&MK.midia ? 'relatório da Titanium (aba marketing)' : 'tráfego pago e cartão de crédito (tráfego e apps) no mês, pelo controle de contas';
   // impostos e frete: controle de contas da Kris (pagos no mês); sem ele, o extrato
   const doMes = (arr,re) => soma((arr||[]).filter(l=>(l.comp||(l.data||'').slice(0,7))===ref && re.test(l.categoria||'')), l=>l.valor);
   const usaCt = FIN.ok && (FIN.lanc||[]).some(l=>(l.data||'').slice(0,7)===ref);
   const imp = usaCt ? doMes(FIN.lanc.filter(l=>l.tipo==='saida'),/imposto/i) : ext(/imposto/i);
   const frK = usaCt ? doMes(FIN.lanc.filter(l=>l.tipo==='saida'),/frete/i) : ext(/frete/i), frJ = usaCt ? doMes(FIN.porFora,/frete/i) : 0, fre = frK+frJ;
-  const desp = cfT+midia+imp+fre+taxa, lucro = fat-cmv-desp;
+  const usaContaK = usaCt && !cfRef && ref>='2026-12';
+  const fora = /an[uú]ncio|tr[aá]fego|imposto|frete|m[aã]o de obra|oficina|tecido/i;
+  const ctK = usaContaK ? [...FIN.lanc.filter(l=>l.tipo==='saida' && (l.comp||(l.data||'').slice(0,7))===ref), ...(FIN.aPagar||[]).filter(l=>(l.data||'').startsWith(ref))] : [];
+  const ctKd = ctK.filter(l=>!fora.test(l.categoria||'')), contaK = soma(ctKd, l=>l.valor);
+  const ctKcat = Object.entries(ctKd.reduce((o,l)=>{ o[l.categoria]=(o[l.categoria]||0)+l.valor; return o; },{})).sort((a,b)=>b[1]-a[1]).map(([c,v])=>c.toLowerCase()+' '+brl(v)).join(' · ');
+  const midiaAP = usaContaK && !(MK&&MK.midia) ? soma((FIN.aPagar||[]).filter(l=>(l.data||'').startsWith(ref) && /an[uú]ncio|tr[aá]fego/i.test(l.categoria||'')), l=>l.valor) : 0;
+  const midiaT = midia + midiaAP;
+  const desp = cfT+contaK+midiaT+imp+fre+taxa, lucro = fat-cmv-desp;
   const fonteCt = usaCt ? 'controle de contas da Kris' : 'extrato Itaú';
   const linhas = [
     ['Faturamento', fat, `todas as vendas do mês · site ${brl(fatSite)}`, 'tot'],
-    ['(−) Custo das peças vendidas', -cmv, `lojas e Shopee: ${inteiro(pc)} peças × ${brl2(CUSTO_PECA)} · site: ${inteiro(pcSite)} itens × ${brl2(CUSTO_PECA_NOVA)}`, ''],
-    ['(−) Custos fixos', -cfT, parcial ? `${diaAt} de ${diasMes} dias do mês: ${brl(cfMes)} × ${diaAt}/${diasMes}${cfRef?` (custos de ${mesLbl(mesCF)} como referência)`:''}` : cfRef ? `os de ${mesLbl(mesCF)} como referência (o mês ainda não tem custos fixos lançados)` : 'aba custos-fixos: lojas e geral (agência, pró-labore, equipe, contador, sistemas)', ''],
-    ['(−) Mídia (Meta e Google)', -midia, midiaFonte, ''],
+    ['(−) Custo das peças contadas', -cmvDoc, `lojas e marketplaces: ${inteiro(pc)} peças × ${brl2(CUSTO_PECA)} · site: ${inteiro(pcSite)} itens × ${brl2(CUSTO_PECA_NOVA)} · cobrem ${brl(cobertoV)} das vendas`, ''],
+    ...(cmvSem ? [['(−) Custo das peças sem contagem (estimado)', -cmvSem, `${brl(semV)} de vendas sem peças contadas${semCanais.length?' ('+semCanais.join(', ')+')':''}${parciais.length?' · itens parciais: '+parciais.join(', '):''} · mesmo custo por real das vendas contadas`, '']] : []),
+    ['(−) Custos fixos', -cfT, parcial && cfRef ? `${diaAt} de ${diasMes} dias do mês: ${brl(cfMes)} × ${diaAt}/${diasMes} (custos de ${mesLbl(mesCF)} como referência)` : (!cfRef && ref>='2026-12') ? 'pagos pelas contas das lojas no Banco do Brasil (planilhas de pagamentos da Kris, aba custos-fixos)' : cfRef ? `os de ${mesLbl(mesCF)} como referência (o mês ainda não tem custos fixos lançados)` : 'aba custos-fixos: lojas e geral (agência, pró-labore, equipe, contador, sistemas)', ''],
+    ...(usaContaK ? [['(−) Despesas pela conta da Kabak (Itaú)', -contaK, `controle de contas da Kris, pagas e a pagar no mês: ${ctKcat}. Sem mídia, impostos, frete, oficinas e tecido, que estão em outras linhas ou no custo das peças`, '']] : []),
+    ['(−) Mídia (Meta e Google)', -midiaT, midiaFonte+(midiaAP?` · inclui ${brl(midiaAP)} a pagar`:''), ''],
     ['(−) Comissão da Shopee', -taxa, '20% do valor + R$ 4 por peça', ''],
     ['(−) Impostos e encargos', -imp, fonteCt+' (DAS, INSS e Caixa)', ''],
     ['(−) Frete', -fre, fonteCt+(frJ?` · inclui ${brl(frJ)} pagos pelo Jean`:''), ''],
@@ -1772,18 +1787,18 @@ function renderResultado(){
   const rotMes = mesLbl(ref)+(parcial?` · parcial, até ${ultVenda?dBR(ultVenda).slice(0,5):'hoje'}`:'');
   el.innerHTML = `<div class="filter-bar" style="margin-bottom:14px">${opcoes.map(m=>`<button class="pill${m===ref?' active':''}" onclick="window.RES_MES='${m}';RENDER.resultado()">${mesLbl(m)}${m===mesAt?' (parcial)':''}</button>`).join('')}</div>
     <div class="kpi-grid">
-      <div class="kpi"><span class="kpi-label">Faturamento · ${rotMes}</span><span class="kpi-value">${brl(fat)}</span><span class="kpi-sub">${inteiro(pc)} peças nas lojas e Shopee · ${inteiro(pcSite)} itens no site</span></div>
-      <div class="kpi"><span class="kpi-label">Despesas</span><span class="kpi-value">${brl(desp)}</span><span class="kpi-sub">fixos ${brl(cfT)} · mídia ${brl(midia)} · impostos, frete e comissão ${brl(imp+fre+taxa)}</span></div>
-      <div class="kpi"><span class="kpi-label">Custo das peças vendidas</span><span class="kpi-value">${brl(cmv)}</span><span class="kpi-sub">lojas ${brl(cmvL)} · site ${brl(cmvS)}</span></div>
+      <div class="kpi"><span class="kpi-label">Faturamento · ${rotMes}</span><span class="kpi-value">${brl(fat)}</span><span class="kpi-sub">${inteiro(pc)} peças contadas nas lojas e marketplaces · ${inteiro(pcSite)} itens no site</span></div>
+      <div class="kpi"><span class="kpi-label">Despesas</span><span class="kpi-value">${brl(desp)}</span><span class="kpi-sub">lojas ${brl(cfT)}${usaContaK?` · conta da Kabak ${brl(contaK)}`:''} · mídia ${brl(midiaT)} · impostos, frete e comissão ${brl(imp+fre+taxa)}</span></div>
+      <div class="kpi"><span class="kpi-label">Custo das peças vendidas</span><span class="kpi-value">${brl(cmv)}</span><span class="kpi-sub">contadas ${brl(cmvDoc)}${cmvSem?` · sem contagem, estimado ${brl(cmvSem)}`:''}</span></div>
       <div class="kpi"><span class="kpi-label">Lucro do mês · parcial</span><span class="kpi-value ${lucro>=0?'es-pos':'es-neg'}">${brl(lucro)}</span><span class="kpi-sub">margem ${pct(lucro,fat)} · parcial: o custo das peças é estimado</span></div>
     </div>
     <div class="section"><div class="section-hd"><div><div class="section-title">Faturamento, despesas e lucro · ${rotMes}</div><div class="section-sub">Resultado gerencial do mês, por competência da venda</div></div></div>
       <div class="table-wrap"><table><tbody>${linhas.map(l=>`<tr${l[3]?' style="font-weight:600;background:var(--bg2,#f6f5f1)"':''}><td>${l[0]}</td><td class="r ${l[3]&&l[1]<0?'es-neg':''}">${brl(l[1])}</td><td class="r">${fat?pct(Math.abs(l[1]),fat):'—'}</td><td style="color:var(--text3);font-size:12px">${l[2]}</td></tr>`).join('')}</tbody></table></div>
-      <p class="nota">O custo da peça é ${brl2(CUSTO_PECA)} nas lojas e na Shopee (custo médio do estoque contado em 31/08) e ${brl2(CUSTO_PECA_NOVA)} no site (média dos custos cadastrados no Bling); no site o kit conta como 1 item. <b>Resultado parcial: o custo das peças é estimado.</b> As parcelas da mão de obra à confecção não entram aqui: pagam produção já feita e estão no passivo (aba Financeiro).${parcial?` <b>Mês em andamento:</b> as vendas vão até ${ultVenda?dBR(ultVenda):'a última leitura'} e os custos fixos entram proporcionais aos ${diaAt} dias${cfRef?` (os de ${mesLbl(mesCF)}, como referência)`:''}. A mídia é a que já foi paga no mês.`:''}</p></div>
+      <p class="nota">O custo da peça é ${brl2(CUSTO_PECA)} nas lojas e na Shopee (custo médio do estoque contado em 31/08) e ${brl2(CUSTO_PECA_NOVA)} no site (média dos custos cadastrados no Bling); no site o kit conta como 1 item. <b>Resultado parcial: o custo das peças é estimado.</b> As parcelas da mão de obra à confecção não entram aqui: pagam produção já feita e estão no passivo (aba Financeiro).${parcial?` <b>Mês em andamento:</b> as vendas vão até ${ultVenda?dBR(ultVenda):'a última leitura'} ${cfRef?` e os custos fixos entram proporcionais aos ${diaAt} dias (os de ${mesLbl(mesCF)}, como referência)`:'; os custos são os já lançados no mês, sem rateio'}. Pró-labore e salários do mês são pagos até o dia 10 do mês seguinte e só entram quando lançados.`:''}${cmvSem?` <b>Custo das peças sem contagem:</b> ${brl(semV)} das vendas do mês não têm relatório de itens; o custo delas foi estimado na mesma proporção das vendas contadas.`:''}</p></div>
     <div class="section"><div class="section-hd"><div><div class="section-title">Custos fixos · ${mesLbl(mesCF)}${cfRef?' (referência)':''}</div><div class="section-sub">Por loja e tipo · fonte: aba custos-fixos</div></div></div>
       <div class="table-wrap"><table><thead><tr><th>Loja</th><th>Tipo</th><th class="r">Valor</th><th class="r">% do total</th></tr></thead><tbody>${
-        porLoja.map(l=>tipos(l).map((c,i)=>`<tr><td>${i?'':'<b>'+l+'</b>'}</td><td>${c.tipo}</td><td class="r">${brl2(c.valor)}</td><td class="r">${pct(c.valor,cfT)}</td></tr>`).join('') + `<tr style="background:var(--bg2,#f6f5f1)"><td></td><td><i>Subtotal ${l}</i></td><td class="r"><b>${brl2(soma(tipos(l),c=>c.valor))}</b></td><td class="r">${pct(soma(tipos(l),c=>c.valor),cfT)}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td colspan="2">Total dos custos fixos</td><td class="r">${brl2(cfT)}</td><td class="r">100%</td></tr></tfoot></table></div>
+        porLoja.map(l=>tipos(l).map((c,i)=>`<tr><td>${i?'':'<b>'+l+'</b>'}</td><td>${c.tipo}</td><td class="r">${brl2(c.valor)}</td><td class="r">${pct(c.valor,cfMes)}</td></tr>`).join('') + `<tr style="background:var(--bg2,#f6f5f1)"><td></td><td><i>Subtotal ${l}</i></td><td class="r"><b>${brl2(soma(tipos(l),c=>c.valor))}</b></td><td class="r">${pct(soma(tipos(l),c=>c.valor),cfMes)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="2">Total dos custos fixos${cfRef?'':' do mês'}</td><td class="r">${brl2(cfMes)}</td><td class="r">100%</td></tr></tfoot></table></div>
       <p class="nota">Lojas: ${brl2(soma(CF.filter(c=>!/geral/i.test(c.loja)),c=>c.valor))} · geral: ${brl2(soma(CF.filter(c=>/geral/i.test(c.loja)),c=>c.valor))}. Salários por loja, sem nomes. Fora da tabela, a preencher: tráfego das lojas (R$ 5.000/mês combinado em 30/09) e qualquer custo pago por outra conta.</p></div>
     <div class="section"><div class="section-hd"><div><div class="section-title">Custo total e custo por peça · ${mesLbl(ref)}</div><div class="section-sub">Peças vendidas no mês × custo do produto + custo fixo da loja</div></div></div>
       <div class="table-wrap"><table class="tb-compacta"><thead><tr><th>Canal</th><th class="r">Peças vendidas</th><th class="r">Faturamento</th><th class="r">Preço médio por peça</th><th class="r">Custo do produto</th><th class="r">Custo fixo</th><th class="r">Custo total</th><th class="r">Custo por peça</th><th class="r">Sobra por peça</th></tr></thead><tbody>${
@@ -1936,8 +1951,8 @@ function canaisAjustes(){
     const val=(g,m)=> m<mesAtual ? (S[g].real[m]||0) : projDomingo(g,m);
     const tot=m=>soma(G,g=>val(g,m)), realAte=m=>soma(G,g=>S[g].real[m]||0);
     elP.innerHTML = `<div id="can-proj-ch"></div><div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Canal</th>${MESES_ANO.map(m=>`<th class="r">${mesLbl(m)}${m>=mesAtual?' (proj.)':''}</th>`).join('')}</tr></thead><tbody>${
-      G.filter(g=>MESES_ANO.some(m=>val(g,m))).map(g=>`<tr><td><b>${g}</b></td>${MESES_ANO.map(m=>m<mesAtual?`<td class="r">${S[g].real[m]?brl(S[g].real[m]):'—'}</td>`:`<td class="r" style="color:var(--text2)">${projDomingo(g,m)?brl(projDomingo(g,m)):'—'}${m===mesAtual?`<small>real até agora ${brl(S[g].real[m]||0)}</small>`:''}</td>`).join('')}</tr>`).join('')}</tbody>
-      <tfoot><tr><td>Total</td>${MESES_ANO.map(m=>`<td class="r">${brl(tot(m))}</td>`).join('')}</tr></tfoot></table></div>
+      G.filter(g=>MESES_ANO.some(m=>val(g,m)) || S[g].real[mesAtual]).map(g=>`<tr><td><b>${g}</b></td>${MESES_ANO.map(m=>m<mesAtual?`<td class="r">${S[g].real[m]?brl(S[g].real[m]):'—'}</td>`:`<td class="r" style="color:var(--text2)">${projDomingo(g,m)?brl(projDomingo(g,m)):'—'}${m===mesAtual?`<small>real até agora ${brl(S[g].real[m]||0)}</small>`:''}</td>`).join('')}</tr>`).join('')}</tbody>
+      <tfoot><tr><td>Total</td>${MESES_ANO.map(m=>`<td class="r">${brl(tot(m))}${m===mesAtual?`<small>real até agora ${brl(realAte(m))}</small>`:''}</td>`).join('')}</tr></tfoot></table></div>
       <p class="nota">Outubro: valores da reunião de 04/10 (Cachoeira R$ 140 mil, Santa Rita R$ 90 mil, Pouso Alegre R$ 50 mil, site R$ 115 mil; a Shopee ficou sem projeção, decisão de 15/10). Novembro e dezembro: o mês anterior × o crescimento médio de cada canal nos últimos 3 meses, com teto de 30% ao mês (${G.filter(g=>projDomingo(g,'2026-11')).map(g=>g+' '+(crescCanal(g)>=0?'+':'')+(crescCanal(g)*100).toFixed(0)+'%').join(' · ')}). Pouso Alegre ainda não tem histórico e fica em R$ 50 mil. Junho a setembro: realizado.</p>`;
     svgCols('can-proj-ch', MESES_ANO.map(mesLbl), [
       {name:'Realizado', color:'#1a1a1a', data:MESES_ANO.map(m=>m<=mesAtual?realAte(m):null)},
@@ -2082,21 +2097,29 @@ function estoqueAjustes(){
 function renderEntrega(){
   const el=document.getElementById('ent-corpo'); const X=T.trocas;
   const fr=document.getElementById('ent-frete'); if(fr){ const s=fr.closest('.section'); if(s) s.style.display='none'; }
-  let h=`<div class="kpi-grid">${kInd('tempo_envio_venda_dias','Tempo de envio · venda').replace('A preencher na aba <b>indicadores</b>: <code>tempo_envio_venda_dias</code> · Shopify / Frenet','Relatório de tempo de processamento do Shopify, a exportar')}${kInd('tempo_envio_troca_dias','Tempo · troca')}${kInd('tempo_envio_devolucao_dias','Tempo · devolução')}</div>`;
+  const EN=(T.entregas||[]).map(r=>({ap:normData(r.data_aprovado), env:normData(r.data_envio), ent:normData(r.data_entrega)})).filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.ap));
+  const dd=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5), med=a=>{ const x=[...a].sort((p,q)=>p-q); return x.length? (x.length%2?x[(x.length-1)/2]:(x[x.length/2-1]+x[x.length/2])/2) : null; };
+  const okD=d=>/^\d{4}-\d{2}-\d{2}$/.test(d);
+  const tEnv=EN.filter(r=>okD(r.env)).map(r=>dd(r.ap,r.env)), tEnt=EN.filter(r=>okD(r.ent)).map(r=>dd(r.ap,r.ent));
+  const perEN = EN.length ? dBR(EN.map(r=>r.ap).sort()[0]).slice(0,5)+' a '+dBR(EN.map(r=>r.ap).sort().pop()).slice(0,5) : '';
+  const dia = n => (n==null?'—':String(n).replace('.',',')+(n===1?' dia':' dias'));
+  const kEN = EN.length ? `<div class="kpi"><span class="kpi-label">Do pagamento ao envio · site</span><span class="kpi-value">${dia(med(tEnv))}</span><span class="kpi-sub">mediana de ${inteiro(tEnv.length)} pedidos pagos de ${perEN} · ${inteiro(EN.length-tEnv.length)} ainda sem envio · fonte: Shopify (aba entregas)</span></div>
+    <div class="kpi"><span class="kpi-label">Do pagamento à entrega · site</span><span class="kpi-value">${dia(med(tEnt))}</span><span class="kpi-sub">mediana de ${inteiro(tEnt.length)} pedidos já entregues, de ${perEN}</span></div>` : kInd('tempo_envio_venda_dias','Tempo de envio · venda');
+  let h=`<div class="kpi-grid">${kEN}${kInd('tempo_envio_troca_dias','Tempo · troca')}${kInd('tempo_envio_devolucao_dias','Tempo · devolução')}</div>`;
   if(X){
     const R=X.map(r=>({g:(r.grupo||'').trim(), mes:normMes(r.mes), item:(r.item||'').trim(), v:num(r.valor), q:num(r.quantidade)}));
     const mot=g=>R.filter(r=>r.g===g);
     const reb=R.filter(r=>r.g==='reembolso'), ms=[...new Set(reb.map(r=>r.mes))].sort();
     const tipo=R.filter(r=>r.g==='tipo'), mt=[...new Set(tipo.map(r=>r.mes))].sort();
     h+=`<div class="two-col">
-      <div class="section"><div class="section-hd"><div><div class="section-title">Motivos de devolução</div><div class="section-sub">${soma(mot('motivo-devolucao'),r=>r.q)} devoluções · TroqueCommerce</div></div></div><div class="hbar-wrap" id="ent-md"></div></div>
-      <div class="section"><div class="section-hd"><div><div class="section-title">Motivos de troca</div><div class="section-sub">${soma(mot('motivo-troca'),r=>r.q)} trocas · TroqueCommerce</div></div></div><div class="hbar-wrap" id="ent-mt"></div></div></div>
+      <div class="section"><div class="section-hd"><div><div class="section-title">Motivos de devolução</div><div class="section-sub">${soma(mot('motivo-devolucao'),r=>r.q)} devoluções · TroqueCommerce, últimos 30 dias até 28/12</div></div></div><div class="hbar-wrap" id="ent-md"></div></div>
+      <div class="section"><div class="section-hd"><div><div class="section-title">Motivos de troca</div><div class="section-sub">${soma(mot('motivo-troca'),r=>r.q)} trocas · TroqueCommerce, últimos 30 dias até 28/12</div></div></div><div class="hbar-wrap" id="ent-mt"></div></div></div>
       <div class="two-col">
       <div class="section"><div class="section-hd"><div><div class="section-title">Valor devolvido ao cliente</div><div class="section-sub">Por mês e forma de reembolso</div></div></div><div class="table-wrap"><table><thead><tr><th>Mês</th>${[...new Set(reb.map(r=>r.item))].map(i=>`<th class="r">${i}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>${
-        ms.map(m=>`<tr><td>${mesLbl(m)}</td>${[...new Set(reb.map(r=>r.item))].map(i=>`<td class="r">${brl2(soma(reb.filter(r=>r.mes===m&&r.item===i),r=>r.v))}</td>`).join('')}<td class="r"><b>${brl2(soma(reb.filter(r=>r.mes===m),r=>r.v))}</b></td></tr>`).join('')}</tbody></table></div></div>
+        ms.map(m=>`<tr><td>${mesLbl(m)}</td>${[...new Set(reb.map(r=>r.item))].map(i=>{ const L=reb.filter(r=>r.mes===m&&r.item===i); return `<td class="r">${L.length?brl2(soma(L,r=>r.v)):'—'}</td>`; }).join('')}<td class="r"><b>${brl2(soma(reb.filter(r=>r.mes===m),r=>r.v))}</b></td></tr>`).join('')}</tbody></table></div></div>
       <div class="section"><div class="section-hd"><div><div class="section-title">Tipo de solicitação</div><div class="section-sub">% das solicitações do mês</div></div></div><div class="table-wrap"><table><thead><tr><th>Tipo</th>${mt.map(m=>`<th class="r">${mesLbl(m)}</th>`).join('')}</tr></thead><tbody>${
-        [...new Set(tipo.map(r=>r.item))].map(i=>`<tr><td>${i}</td>${mt.map(m=>`<td class="r">${(soma(tipo.filter(r=>r.mes===m&&r.item===i),r=>r.v)).toFixed(0)}%</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div>
-      <p class="nota">A TroqueCommerce começou em setembro; outubro é parcial. "Ficou pequeno" é o principal motivo de troca e de devolução: vale revisar a tabela de medidas do site.</p>`;
+        [...new Set(tipo.map(r=>r.item))].map(i=>`<tr><td>${i}</td>${mt.map(m=>{ const L=tipo.filter(r=>r.mes===m&&r.item===i); return `<td class="r">${L.length?soma(L,r=>r.v).toFixed(0)+'%':'—'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></div></div>
+      <p class="nota">A TroqueCommerce começou em setembro; outubro é parcial; novembro não foi exportado. Dezembro são os últimos 30 dias até 28/12, e nele a troca vem numa linha só (as duas modalidades juntas); "—" quer dizer que o relatório do mês não separa aquele item. Tempo de troca e de devolução: leitura de 08/10. "Ficou pequeno" é o principal motivo de troca e de devolução: vale revisar a tabela de medidas do site.</p>`;
     el.innerHTML=h;
     hBars('ent-md', mot('motivo-devolucao').map(r=>({label:r.item, value:r.v, fmt:r.v.toFixed(0)+'% · '+inteiro(r.q)})));
     hBars('ent-mt', mot('motivo-troca').map(r=>({label:r.item, value:r.v, fmt:r.v.toFixed(0)+'% · '+inteiro(r.q)})));
@@ -2110,20 +2133,20 @@ function renderMarketing(){
   if(!X){ el.innerHTML=`<div class="kpi-grid">${recompra}</div>`+pend({t:'Investimento em mídia', d:'Investido x faturado por mês.', dado:'Relatório Investido x Faturado', quem:'Titanium', onde:'aba <b>marketing</b>'}); return; }
   const R=X.map(r=>({mes:normMes(r.mes), meta:num(r.meta_ads), google:num(r.google_ads), ag:num(r.agencia), fat:num(r.faturamento_atribuido)})).filter(r=>r.mes).sort((a,b)=>a.mes.localeCompare(b.mes));
   R.forEach(r=>{ r.midia=r.meta+r.google; r.site=soma(VM.filter(x=>x.mes===r.mes&&/site/i.test(x.canal)),x=>x.total); });
-  const comM=R.filter(r=>r.midia), midia=soma(comM,r=>r.midia), fatT=soma(comM,r=>r.fat), ultAg=[...R].reverse().find(r=>r.ag), agT=soma(R,r=>r.ag);
+  const comM=R.filter(r=>r.midia), midia=soma(comM,r=>r.midia), fatT=soma(comM,r=>r.fat), comAmbos=comM.filter(r=>r.fat), midiaA=soma(comAmbos,r=>r.midia), perA=comAmbos.length?mesLbl(comAmbos[0].mes)+' a '+mesLbl(comAmbos[comAmbos.length-1].mes):'—', ultAg=[...R].reverse().find(r=>r.ag), agT=soma(R,r=>r.ag);
   const x2=v=>v.toFixed(2).replace('.',',')+'×';
   const per = comM.length ? mesLbl(comM[0].mes)+' a '+mesLbl(comM[comM.length-1].mes) : '—';
   el.innerHTML=`<div class="kpi-grid">
       <div class="kpi"><span class="kpi-label">Investido em mídia · acumulado</span><span class="kpi-value">${brl(midia)}</span><span class="kpi-sub">soma de ${per} · Meta ${brl(soma(R,r=>r.meta))} · Google ${brl(soma(R,r=>r.google))}</span></div>
-      <div class="kpi"><span class="kpi-label">Faturado pelos anúncios · acumulado</span><span class="kpi-value">${brl(fatT)}</span><span class="kpi-sub">soma de ${per} · relatório Investido x Faturado da Titanium</span></div>
-      <div class="kpi"><span class="kpi-label">Retorno sobre a mídia (ROAS)</span><span class="kpi-value">${midia?x2(fatT/midia):'—'}</span><span class="kpi-sub">faturado ÷ investido, ${per}</span></div>
-      <div class="kpi"><span class="kpi-label">Agência · pago acumulado</span><span class="kpi-value">${brl(agT)}</span><span class="kpi-sub">soma do pago de ${R.find(r=>r.ag)?mesLbl(R.find(r=>r.ag).mes):''} a ${ultAg?mesLbl(ultAg.mes):''} · mensalidade atual R$ 55.000</span></div>
+      <div class="kpi"><span class="kpi-label">Faturado pelos anúncios · acumulado</span><span class="kpi-value">${brl(fatT)}</span><span class="kpi-sub">soma de ${perA} · relatório Investido x Faturado da Titanium (depois disso, falta o relatório)</span></div>
+      <div class="kpi"><span class="kpi-label">Retorno sobre a mídia (ROAS)</span><span class="kpi-value">${midiaA?x2(fatT/midiaA):'—'}</span><span class="kpi-sub">faturado ÷ investido, ${perA}: só os meses com as duas informações</span></div>
+      <div class="kpi"><span class="kpi-label">Agência · acumulado</span><span class="kpi-value">${brl(agT)}</span><span class="kpi-sub">de ${R.find(r=>r.ag)?mesLbl(R.find(r=>r.ag).mes):''} a ${ultAg?mesLbl(ultAg.mes):''} · mensalidade atual ${ultAg?brl(ultAg.ag):'—'} (a de dezembro vence em 30/12)</span></div>
       ${recompra}</div>
     <div class="section"><div class="section-hd"><div><div class="section-title">Investido × faturado · histórico da Titanium</div><div class="section-sub">Mídia em Meta e Google, o que os anúncios faturaram e o faturamento total do site · fonte: relatório da Titanium e Shopify</div></div></div><div id="mkt-cols"></div>
-      <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Mês</th><th class="r">Meta · no mês</th><th class="r">Google · no mês</th><th class="r">Mídia no mês</th><th class="r">Faturado pelos anúncios (Titanium)</th><th class="r">ROAS do mês</th><th class="r">Faturamento total do site</th><th class="r">Agência · pago no mês</th></tr></thead><tbody>${
+      <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Mês</th><th class="r">Meta · no mês</th><th class="r">Google · no mês</th><th class="r">Mídia no mês</th><th class="r">Faturado pelos anúncios (Titanium)</th><th class="r">ROAS do mês</th><th class="r">Faturamento total do site</th><th class="r">Agência · no mês</th></tr></thead><tbody>${
         R.map(r=>`<tr><td>${mesLbl(r.mes)}</td><td class="r">${r.meta?brl(r.meta):'—'}</td><td class="r">${r.google?brl(r.google):'—'}</td><td class="r"><b>${r.midia?brl(r.midia):'—'}</b></td><td class="r">${r.fat?brl(r.fat):'—'}</td><td class="r">${r.midia&&r.fat?x2(r.fat/r.midia):'—'}</td><td class="r">${r.site?brl(r.site):'—'}</td><td class="r">${r.ag?brl(r.ag):'—'}</td></tr>`).join('')}</tbody>
-        <tfoot><tr><td>Total</td><td class="r">${brl(soma(R,r=>r.meta))}</td><td class="r">${brl(soma(R,r=>r.google))}</td><td class="r">${brl(midia)}</td><td class="r">${brl(fatT)}</td><td class="r">${midia?x2(fatT/midia):'—'}</td><td class="r">${brl(soma(R,r=>r.site))}</td><td class="r">${brl(agT)}</td></tr></tfoot></table></div>
-      <p class="nota">Cada linha é um mês; o total é a soma dos meses. A coluna da agência mostra o que foi pago em cada mês (agosto teve dois pagamentos). O relatório da Titanium começa em maio; de janeiro a abril só há o pagamento da agência. O faturado pela Titanium é o que a plataforma atribui aos anúncios; o faturamento do site é o total do Shopify (pedido pago), com e sem anúncio. Outubro está em andamento.</p></div>`;
+        <tfoot><tr><td>Total</td><td class="r">${brl(soma(R,r=>r.meta))}</td><td class="r">${brl(soma(R,r=>r.google))}</td><td class="r">${brl(midia)}</td><td class="r">${brl(fatT)}</td><td class="r">${midiaA?x2(fatT/midiaA):'—'}</td><td class="r">${brl(soma(R,r=>r.site))}</td><td class="r">${brl(agT)}</td></tr></tfoot></table></div>
+      <p class="nota">Cada linha é um mês; o total é a soma dos meses. A coluna da agência mostra a mensalidade de cada mês (agosto teve dois pagamentos; a de dezembro vence em 30/12). O ROAS do total usa só os meses que têm mídia e faturado. O relatório da Titanium começa em maio; de janeiro a abril só há o pagamento da agência. O faturado pela Titanium é o que a plataforma atribui aos anúncios; o faturamento do site é o total do Shopify (pedido pago), com e sem anúncio. Novembro tem a Meta só de 01 a 17/11; outubro e novembro ainda sem o faturado atribuído, e dezembro sem a mídia.</p></div>`;
   const Rs=R.filter(r=>r.midia||r.fat);
   svgCols('mkt-cols', Rs.map(r=>mesLbl(r.mes)), [{name:'Investido em mídia', color:'#3b6ea5', data:Rs.map(r=>r.midia||null)},{name:'Faturado pelos anúncios', color:'#2d7a4f', data:Rs.map(r=>r.fat||null)}], {h:250});
 }
@@ -2280,16 +2303,16 @@ function financeiroPorMes(){
   const cat=arr=>{ const o={}; arr.forEach(l=>o[l.categoria||'Outros']=(o[l.categoria||'Outros']||0)+l.valor); const t=soma(Object.values(o),v=>v); return Object.entries(o).map(([label,value])=>({label,value,fmt:brl(value)+' · '+pct(value,t)})).sort((a,b)=>b.value-a.value); };
   box.innerHTML=`<div class="kpi-grid">
       <div class="kpi"><span class="kpi-label">Entradas da operação · ${rot}</span><span class="kpi-value es-pos">${brl(tE)}</span><span class="kpi-sub">site e lojas, sem aportes</span></div>
-      <div class="kpi"><span class="kpi-label">Saídas da operação</span><span class="kpi-value es-neg">${brl(tS)}</span><span class="kpi-sub">pagas no mês · sem a mão de obra repassada do aporte</span></div>
+      <div class="kpi"><span class="kpi-label">Saídas da operação</span><span class="kpi-value es-neg">${brl(tS)}</span><span class="kpi-sub">pagas no mês · sem a mão de obra da confecção</span></div>
       <div class="kpi"><span class="kpi-label">Resultado da operação</span><span class="kpi-value ${tE-tS>=0?'es-pos':'es-neg'}">${brl(tE-tS)}</span><span class="kpi-sub">entradas − saídas da operação</span></div>
-      <div class="kpi"><span class="kpi-label">Aportes</span><span class="kpi-value">${brl(tA)}</span><span class="kpi-sub">${tMO?`${brl(tMO)} repassados direto à mão de obra${tAL?` · ${brl(tAL)} livres`:''}`:'entradas de investimento'}</span></div>
+      <div class="kpi"><span class="kpi-label">Aportes</span><span class="kpi-value">${brl(tA)}</span><span class="kpi-sub">${tMO?`mão de obra paga à confecção no mês: ${brl(tMO)}`:'entradas de investimento'}</span></div>
       <div class="kpi"><span class="kpi-label">Ainda a pagar no mês</span><span class="kpi-value">${brl(tAP)}</span><span class="kpi-sub">${aPag.length} conta(s) com vencimento em ${mesLbl(m)}</span></div></div>
     <div class="two-col">
       <div class="section"><div class="section-hd"><div><div class="section-title">Entradas por tipo · ${rot}</div></div></div><div class="hbar-wrap" id="fm-ent"></div></div>
       <div class="section"><div class="section-hd"><div><div class="section-title">Saídas por categoria · ${rot}</div></div></div><div class="hbar-wrap" id="fm-sai"></div></div></div>
     ${aPag.length?`<div class="section"><div class="section-hd"><div><div class="section-title">Contas a pagar · vencimento em ${mesLbl(m)}</div></div></div><div class="table-wrap"><table><thead><tr><th>Vencimento</th><th>Categoria</th><th>Descrição</th><th class="r">Valor</th></tr></thead><tbody>${
       [...aPag].sort((a,b)=>a.data.localeCompare(b.data)).map(l=>`<tr><td style="white-space:nowrap">${dBR(l.data)}</td><td>${l.categoria}</td><td>${l.descricao}</td><td class="r">${brl2(l.valor)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">Total</td><td class="r">${brl2(tAP)}</td></tr></tfoot></table></div></div>`:''}
-    <p class="nota">Fonte: controle de contas (planilha da Kris), por competência: cada conta entra no mês a que se refere. O que está na aba de setembro conta em setembro, mesmo pago em outubro, e salários e pró-labore pagos até o dia 10 contam no mês anterior. A mão de obra à confecção paga com o aporte do Samson do mesmo dia conta só como aporte.${parcial?' Mês em andamento.':''}</p>`;
+    <p class="nota">Fonte: controle de contas (planilha da Kris), por competência: cada conta entra no mês a que se refere. O que está na aba de setembro conta em setembro, mesmo pago em outubro, e salários e pró-labore pagos até o dia 10 contam no mês anterior. A mão de obra paga à confecção fica fora das saídas da operação.${parcial?' Mês em andamento.':''}</p>`;
   hBars('fm-ent', cat(ent), ()=>'#2d7a4f'); hBars('fm-sai', cat(sai));
 }
 (function(){ const o=RENDER.financeiro; RENDER.financeiro=function(){ try{ o&&o(); }catch(e){ console.error('financeiro',e); } try{ financeiroPorMes(); }catch(e){ console.error('financeiro por mês',e); } }; })();
