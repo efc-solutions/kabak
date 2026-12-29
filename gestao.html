@@ -753,7 +753,7 @@ function esLerContas(rows){
     // pagamento de mão de obra lançado por engano na coluna de entrada → é saída
     if(entrada>0 && !valor && /m[aã]o de obra/i.test(desc) && !/investimento|aporte/i.test(desc)){ valor=entrada; entrada=0; }
     if(/^saldo em conta/i.test(esSemAcento(desc))){ if(entrada>0) window.SALDO_CONTA={data:venc, valor:entrada}; return; }
-    if(/^dep[oó]sito cheque/i.test(esSemAcento(desc))){ if(entrada>0) window.CHEQUE_SALDO={data:venc, valor:entrada}; return; }
+    if(/^dep[oó]sito cheque/i.test(esSemAcento(desc))){ if(entrada>0) aportes.push({data:ehData?pag:venc, origem:'Samson (cheques)', tipo:'dinheiro', descricao:'Cheques do Samson depositados (planilha de aportes: Titanium de setembro e tráfego de outubro)', valor:entrada}); return; }
     if(/^funcionari[oa]s? /i.test(esSemAcento(desc))) desc = 'PAGAMENTOS DA EQUIPE';
     if(/pro ?-?labore|pagamento duda/i.test(esSemAcento(desc))) desc = /estimad/i.test(desc) ? 'PAGAMENTOS DA EQUIPE (ESTIMADO)' : 'PAGAMENTOS DA EQUIPE';
     const [tipo,cat]=esCategoria(desc, entrada>0);
