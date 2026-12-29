@@ -300,12 +300,16 @@ details.como-ler p.nota{margin-top:0}
   <div class="ph"><div class="ph-left"><span class="eyebrow">Sociedade</span><h1 class="ph-title">Aportes</h1>
     <p class="ph-sub">Capital, tecido, mão de obra e estoque: o que cada lado colocou, o que já foi usado</p></div></div>
   <div class="kpi-grid" id="ap-sit-kpis"></div>
-  <div class="section"><div class="section-hd"><div><div class="section-title">Aportes do Samson: fechado × não fechado</div><div class="section-sub">Planilha de aportes aceita em 04/12 · fonte: abas aportes-resumo e aportes-samson</div></div></div><div class="table-wrap" id="ap-sit-resumo"></div></div>
+  <p class="nota" id="ap-sit-legenda" style="margin:-4px 0 18px"></p>
+  <div class="section"><div class="section-hd"><div><div class="section-title">1. Consolidado por categoria</div><div class="section-sub">Planilha de aportes apresentada ao Samson (04/12) · fonte: aba aportes-samson</div></div></div><div class="table-wrap" id="ap-sit-resumo"></div></div>
   <div class="two-col">
-    <div class="section"><div class="section-hd"><div><div class="section-title">Por tipo e situação</div><div class="section-sub">Soma dos lançamentos de cada tipo em cada situação</div></div></div><div class="table-wrap" id="ap-sit-tipo"></div></div>
+    <div class="section"><div class="section-hd"><div><div class="section-title">Resumo por tipo</div><div class="section-sub">Quilos e valor de cada tipo em cada situação</div></div></div><div class="table-wrap" id="ap-sit-tipo"></div></div>
     <div class="section"><div class="section-hd"><div><div class="section-title">Por situação</div></div></div><div class="hbar-wrap" id="ap-sit-bars"></div></div>
   </div>
-  <div class="section"><div class="section-hd"><div><div class="section-title">Extrato consolidado dos aportes do Samson</div><div class="section-sub" id="ap-sit-sub"></div></div></div><div class="table-wrap es-scroll" id="ap-sit-lista"></div></div>
+  <div class="section"><div class="section-hd"><div><div class="section-title">2. Por mês</div><div class="section-sub">Pela data do lançamento, com o acumulado</div></div></div><div class="table-wrap" id="ap-sit-mes"></div></div>
+  <div class="section"><div class="section-hd"><div><div class="section-title">Aportes de tecido, nota a nota</div><div class="section-sub" id="ap-sit-tec-sub"></div></div></div><div class="table-wrap es-scroll" id="ap-sit-tecido"></div></div>
+  <div class="section"><div class="section-hd"><div><div class="section-title">Aportes em dinheiro, papel e jeans</div><div class="section-sub" id="ap-sit-din-sub"></div></div></div><div class="table-wrap" id="ap-sit-dinheiro"></div></div>
+  <div class="section"><div class="section-hd"><div><div class="section-title">3. Extrato aberto: um lançamento por linha</div><div class="section-sub" id="ap-sit-sub"></div></div></div><div class="table-wrap es-scroll" id="ap-sit-lista"></div></div>
   <div class="section-hd" style="margin-top:28px"><div><div class="section-title">Linha do tempo da sociedade</div><div class="section-sub">Leitura anterior, pela aba investimentos (inclui mão de obra do Jean e estoque das lojas)</div></div></div>
   <div class="kpi-grid" id="ap-kpis"><div class="loading"><span class="spinner"></span></div></div>
   <div class="two-col">
@@ -981,8 +985,8 @@ const ABAS_DEF = [
   ['blingUF',  'bling-estados',   ['periodo','estado','pecas'],      'periodo · estado · pedidos · pecas · valor · frete_medio',                          'Sem uso desde que a aba Vendas saiu'],
   ['estDep',   'estoque-depositos', ['deposito','pecas'],           'deposito · pecas · custo · valor_venda · data · fonte',                             'Estoque: peças, custo e valor por depósito (Bling)'],
   ['trocas',   'trocas',          ['grupo','item','valor'],          'grupo (motivo-devolucao, motivo-troca, reembolso, tipo) · mes · item · valor · quantidade', 'Entrega: trocas e devoluções (TroqueCommerce)'],
-  ['apS',      'aportes-samson',  ['data','valor','situacao'],      'data · tipo · categoria · documento · fornecedor · descricao · quilos · valor · situacao', 'Aportes: extrato consolidado dos aportes do Samson (planilha aceita em 04/12)'],
-  ['apR',      'aportes-resumo',  ['item','valor','grupo'],          'ordem · item · valor · grupo (lancado, nao_fechado, nao_fechado_total, fechado, a_confirmar)', 'Aportes: fechado × não fechado com o Samson'],
+  ['apS',      'aportes-samson',  ['data','valor','situacao'],      'data · tipo · categoria · documento · fornecedor · descricao · quilos · valor · situacao · observacao', 'Aportes: extrato consolidado dos aportes do Samson (planilha apresentada a ele em 04/12), com observação'],
+  ['apR',      'aportes-resumo',  ['item','valor','grupo'],          'ordem · item · valor · grupo (lancado, nao_fechado, nao_fechado_total, fechado, a_confirmar)', 'Sem uso: a página Aportes segue a planilha apresentada ao Samson (aba aportes-samson)'],
   ['vr',       'vendido-recebido',['mes','canal','vendido','recebido'], 'mes · canal (Total, Lojas, Site, Shopee) · vendido · dinheiro_caixa · taxa · devolucoes · outra_conta · esperado · recebido · diferenca · observacao', 'Financeiro: vendido × recebido em conta'],
   ['cxd',      'caixa-destino',   ['mes','destino','valor'],         'mes · destino · valor · entra_no_total (sim, nao)',                                   'Financeiro: para onde foi o dinheiro do caixa das lojas'],
   ['gcx',      'gastos-caixa',    ['data','loja','tipo','valor'],    'data · loja · tipo · o_que_e · valor',                                                'Financeiro: gastos pagos com o dinheiro do caixa'],
@@ -1040,44 +1044,74 @@ const ehLojaFis = c => !/site|shopee|marketplace|mercado/i.test(c);
    APORTES
 ══════════════════════════════════════════ */
 
-/* ── aportes do Samson pela planilha aceita em 04/12 (abas aportes-resumo e aportes-samson) ── */
-const SIT_COR = t => /^fechado/i.test(t)?'#1a6b3c':/aceito/i.test(t)?'#6fa585':/lan[cç]ado/i.test(t)?'#3b6ea5':/n[aã]o fechado/i.test(t)?'#b91c1c':'#999990';
+/* ── aportes do Samson: a planilha apresentada a ele (Kabak_Aportes_de_tecido_Samson.xlsx, 04/12), aba aportes-samson ── */
+const SIT_ORD = ['Fechado em 03/09','Aceito em 19/11','Lançado','A confirmar'];
+const SIT_COR = t => /^fechado/i.test(t)?'#1a6b3c':/aceito/i.test(t)?'#6fa585':/lan[cç]ado/i.test(t)?'#3b6ea5':/confirmar|n[aã]o fechado/i.test(t)?'#b45309':'#999990';
 function renderAportesSamson(){
-  const R = (T.apR||[]).map(r=>({item:(r.item||'').trim(), v:num(r.valor), g:esSemAcento(r.grupo)}));
-  const L = (T.apS||[]).map(r=>({data:/^\d{4}-\d{2}-\d{2}/.test(r.data||'')?normData(r.data):'', tipo:(r.tipo||'').trim()||'Outros', cat:(r.categoria||'').trim(), doc:(r.documento||'').trim(), forn:(r.fornecedor||'').trim(),
-    desc:(r.descricao||'').trim(), kg:num(r.quilos), v:num(r.valor), sit:(r.situacao||'').trim()||'—'}))
-    .sort((a,b)=>(a.data||'9999').localeCompare(b.data||'9999'));
-  const kp=document.getElementById('ap-sit-kpis'), el=document.getElementById('ap-sit-resumo');
-  if(!R.length && !L.length){
-    kp.innerHTML=''; ['ap-sit-tipo','ap-sit-bars','ap-sit-lista'].forEach(i=>document.getElementById(i).innerHTML='');
-    el.innerHTML = pend({t:'Aportes do Samson: fechado × não fechado', d:'O total dos aportes lançados, o que já está fechado com o Samson e o que ainda não está.', dado:'A planilha de aportes aceita', quem:'Du', onde:'abas <b>aportes-resumo</b> e <b>aportes-samson</b>'});
-    return;
-  }
-  const gv = g => (R.find(r=>r.g===g)||{}).v;
-  const ger=gv('lancado'), fec=gv('fechado'), nf=gv('nao_fechado_total'), conf=gv('a_confirmar');
-  const kpi=(l,v,sub,cls='')=>v==null?'':`<div class="kpi"><span class="kpi-label">${l}</span><span class="kpi-value ${cls}">${brl(v)}</span><span class="kpi-sub">${sub}</span></div>`;
-  kp.innerHTML = kpi('Total geral dos aportes lançados', ger, `${L.length} lançamentos de ${dBR(L.find(x=>x.data).data)} a ${dBR(L.filter(x=>x.data).pop().data)}`)
-    + kpi('Fechado com o Samson', fec, ger?pct(fec,ger)+' do total lançado':'', 'es-pos')
-    + kpi('Ainda não fechado', nf, ger?pct(nf,ger)+' do total lançado':'', 'es-neg')
-    + kpi('A confirmar, fora dos totais', conf, 'notas que ainda não entram na conta');
-  el.innerHTML = R.length ? `<table><thead><tr><th>Item</th><th class="r">Valor</th></tr></thead><tbody>${
-    R.map(r=>{ const sub=r.g==='nao_fechado', tot=/total|lancado|fechado$/.test(r.g) && !sub, cf=r.g==='a_confirmar';
-      return `<tr${tot?' style="font-weight:600;background:var(--surface2)"':''}${cf?' style="color:var(--text3);font-style:italic"':''}><td${sub?' style="padding-left:28px"':''}>${sub?'(−) ':''}${r.item}</td><td class="r">${brl2(r.v)}</td></tr>`; }).join('')}</tbody></table>
-    <p class="nota">Total fechado = total geral − o que ainda não está fechado. As notas a confirmar ficam fora dos dois totais até a Kris e o Samson confirmarem.</p>` : '';
-  if(!L.length) return;
-  const sits=[...new Set(L.map(r=>r.sit))].sort((a,b)=>['Fechado','Aceito','Lan','N'].findIndex(p=>a.startsWith(p))-['Fechado','Aceito','Lan','N'].findIndex(p=>b.startsWith(p)));
-  const tipos=[...new Set(L.map(r=>r.tipo))].map(t=>({t,v:soma(L.filter(r=>r.tipo===t),r=>r.v)})).sort((a,b)=>b.v-a.v);
-  const cel=(t,si)=>soma(L.filter(r=>r.tipo===t&&r.sit===si),r=>r.v);
-  const nfMarc=soma(L.filter(r=>/n[aã]o fechado/i.test(r.sit)),r=>r.v);
-  document.getElementById('ap-sit-tipo').innerHTML = `<table><thead><tr><th>Tipo</th>${sits.map(x=>`<th class="r"><span class="sw" style="background:${SIT_COR(x)}"></span>${x}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>${
-    tipos.map(x=>`<tr><td>${x.t}</td>${sits.map(si=>{const v=cel(x.t,si);return `<td class="r">${v?brl(v):'—'}</td>`;}).join('')}<td class="r">${brl(x.v)}</td></tr>`).join('')}</tbody>
-    <tfoot><tr><td>Total</td>${sits.map(si=>`<td class="r">${brl(soma(L.filter(r=>r.sit===si),r=>r.v))}</td>`).join('')}<td class="r">${brl(soma(L,r=>r.v))}</td></tr></tfoot></table>
-    ${nf!=null && Math.abs(nf-nfMarc)>1 ? `<p class="nota">O não fechado do resumo (${brl2(nf)}) é maior que a coluna "Não fechado" (${brl2(nfMarc)}) em ${brl2(nf-nfMarc)}: é a agência paga direto acima dos R$ 100 mil do acerto, que está entre os lançamentos em dinheiro.</p>`:''}`;
-  hBars('ap-sit-bars', sits.map(si=>{const v=soma(L.filter(r=>r.sit===si),r=>r.v); return {label:si, value:v, fmt:brl(v)+' · '+pct(v,soma(L,r=>r.v))};}), SIT_COR);
+  const L = (T.apS||[]).map((r,i)=>({data:/^\d{4}-\d{2}-\d{2}/.test(r.data||'')?normData(r.data):'', tipo:(r.tipo||'').trim()||'Outros', cat:(r.categoria||'').trim(), doc:(r.documento||'').trim(), forn:(r.fornecedor||'').trim(),
+    desc:(r.descricao||'').trim(), kg:num(r.quilos), v:num(r.valor), sit:(r.situacao||'').trim()||'—', obs:(r.observacao||'').trim()}))
+    .filter(r=>r.v).sort((a,b)=>(a.data||'9999').localeCompare(b.data||'9999'));
+  const ids=['ap-sit-kpis','ap-sit-legenda','ap-sit-resumo','ap-sit-tipo','ap-sit-bars','ap-sit-mes','ap-sit-tecido','ap-sit-dinheiro','ap-sit-lista'];
+  if(!L.length){ ids.forEach(i=>document.getElementById(i).innerHTML=''); document.getElementById('ap-sit-resumo').innerHTML = pend({t:'Aportes do Samson', d:'A planilha de aportes apresentada ao Samson: tecido nota a nota, dinheiro, papel e jeans, por situação.', dado:'A planilha de aportes', quem:'Du', onde:'aba <b>aportes-samson</b>'}); return; }
+  const kgF = x => x ? x.toLocaleString('pt-BR',{minimumFractionDigits:1, maximumFractionDigits:1}) : '—';
+  const S = f => soma(L.filter(f), r=>r.v), K = f => soma(L.filter(f), r=>r.kg);
+  const sits = [...SIT_ORD.filter(x=>L.some(r=>r.sit===x)), ...[...new Set(L.map(r=>r.sit))].filter(x=>!SIT_ORD.includes(x))];
+  const tot = S(()=>true), totKg = K(()=>true), ehTec = r=>r.tipo==='Tecido';
+  const sw = x => `<span class="sw" style="background:${SIT_COR(x)}"></span>`;
+  const kpi=(l,v,sub,cls='')=>`<div class="kpi"><span class="kpi-label">${l}</span><span class="kpi-value ${cls}">${brl(v)}</span><span class="kpi-sub">${sub}</span></div>`;
+  const datas = L.filter(x=>x.data).map(x=>x.data);
+  const fec=S(r=>r.sit==='Fechado em 03/09'), ace=S(r=>r.sit==='Aceito em 19/11'), lan=S(r=>r.sit==='Lançado'), conf=S(r=>r.sit==='A confirmar');
+  document.getElementById('ap-sit-kpis').innerHTML =
+      kpi('Total geral dos aportes do Samson', tot, `${L.length} lançamentos de ${dBR(datas[0])} a ${dBR(datas[datas.length-1])} · ${kgF(totKg)} kg de tecido`)
+    + kpi('Tecido fechado em 03/09', fec, `${kgF(K(r=>r.sit==='Fechado em 03/09'))} kg · ${pct(fec,tot)} do total`, 'es-pos')
+    + kpi('Tecido aceito em 19/11', ace, `${kgF(K(r=>r.sit==='Aceito em 19/11'))} kg · ${pct(ace,tot)} do total`)
+    + kpi('Dinheiro, papel e jeans', lan, `lançados · ${pct(lan,tot)} do total`)
+    + kpi('A confirmar', conf, `${kgF(K(r=>r.sit==='A confirmar'))} kg · ainda sem definição · ${pct(conf,tot)} do total`, 'es-neg');
+  document.getElementById('ap-sit-legenda').innerHTML = `<b>Situação:</b> ${sw('Fechado em 03/09')}"Fechado em 03/09" = o tecido do acerto de 03/09 entre o Samson e a casa · ${sw('Aceito em 19/11')}"Aceito em 19/11" = o tecido que chegou depois e passou a contar como aporte dele por decisão de 19/11 · ${sw('Lançado')}"Lançado" = dinheiro, papel e jeans · ${sw('A confirmar')}"A confirmar" = ainda sem definição.`;
+  // 1. consolidado por categoria
+  const ORD_T=['Tecido','Dinheiro','Insumo (papel)','Mercadoria (jeans)'], ordT=t=>{const i=ORD_T.indexOf(t);return i<0?9:i;};
+  const ORD_C=['Tecido com nota','Tecido sem nota','amostra','remessa','Pix','agência','cheques','transferência','papel','jeans'], ordC=c=>{const i=ORD_C.findIndex(k=>c.includes(k));return i<0?99:i;};
+  const cats=[...new Set(L.map(r=>r.cat))].sort((x,y)=>ordC(x)-ordC(y));
+  const linhaCat = (rot,tipo,f,b) => `<tr${b?' style="font-weight:600;background:var(--surface2)"':''}><td>${rot}</td><td>${tipo}</td><td class="r">${L.filter(f).length}</td><td class="r">${kgF(K(f))}</td>${sits.map(si=>{const v=S(r=>f(r)&&r.sit===si);return `<td class="r">${v?brl2(v):'—'}</td>`;}).join('')}<td class="r">${brl2(S(f))}</td></tr>`;
+  document.getElementById('ap-sit-resumo').innerHTML = `<table><thead><tr><th>Categoria</th><th>Tipo</th><th class="r">Lançamentos</th><th class="r">Quilos</th>${sits.map(x=>`<th class="r">${sw(x)}${x==='Lançado'?'Lançado (dinheiro)':x}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>${
+      cats.map(c=>linhaCat(c, L.find(r=>r.cat===c).tipo, r=>r.cat===c)).join('')}</tbody><tfoot>${linhaCat('TOTAL GERAL','',()=>true,true).replace(/^<tr[^>]*>/,'<tr>')}</tfoot></table>
+    <p class="nota">Conferência com o banco: os Pix do Samson para a Kabak (${brl2(S(r=>/pix do samson/i.test(r.cat)))}) e os cheques (${brl2(S(r=>/cheque/i.test(r.cat)))}) batem com o extrato do Itaú (Pix da Hengfeng e cheques depositados).</p>`;
+  const tipos=[...new Set(L.map(r=>r.tipo))].sort((x,y)=>ordT(x)-ordT(y));
+  document.getElementById('ap-sit-tipo').innerHTML = `<table><thead><tr><th>Tipo</th><th class="r">Quilos</th>${sits.map(x=>`<th class="r">${sw(x)}${x}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>${
+      tipos.map(t=>`<tr><td>${t}</td><td class="r">${kgF(K(r=>r.tipo===t))}</td>${sits.map(si=>{const v=S(r=>r.tipo===t&&r.sit===si);return `<td class="r">${v?brl(v):'—'}</td>`;}).join('')}<td class="r">${brl(S(r=>r.tipo===t))}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>Total</td><td class="r">${kgF(totKg)}</td>${sits.map(si=>`<td class="r">${brl(S(r=>r.sit===si))}</td>`).join('')}<td class="r">${brl(tot)}</td></tr></tfoot></table>`;
+  hBars('ap-sit-bars', sits.map(si=>{const v=S(r=>r.sit===si); return {label:si, value:v, fmt:brl(v)+' · '+pct(v,tot)};}), SIT_COR);
+  // 2. por mês
+  const mesesL=[...new Set(L.map(r=>r.data?r.data.slice(0,7):'Sem data'))].sort((a,b)=>a==='Sem data'?1:b==='Sem data'?-1:a.localeCompare(b));
+  let ac=0;
+  document.getElementById('ap-sit-mes').innerHTML = `<table><thead><tr><th>Mês</th>${tipos.map(t=>`<th class="r">${t}</th>`).join('')}<th class="r">Total</th><th class="r">Acumulado</th></tr></thead><tbody>${
+      mesesL.map(m=>{ const f=r=>(r.data?r.data.slice(0,7):'Sem data')===m, t=S(f); ac+=t; return `<tr><td>${m==='Sem data'?'Sem data':mesLbl(m)}</td>${tipos.map(tp=>{const v=S(r=>f(r)&&r.tipo===tp);return `<td class="r">${v?brl(v):'—'}</td>`;}).join('')}<td class="r"><b>${brl(t)}</b></td><td class="r">${brl(ac)}</td></tr>`; }).join('')}</tbody>
+    <tfoot><tr><td>Total</td>${tipos.map(tp=>`<td class="r">${brl(S(r=>r.tipo===tp))}</td>`).join('')}<td class="r">${brl(tot)}</td><td></td></tr></tfoot></table>
+    ${mesesL.includes('Sem data')?`<p class="nota">"Sem data": ${L.filter(r=>!r.data).map(r=>r.doc||r.cat).join(', ')}.</p>`:''}`;
+  // tecido nota a nota
+  const TC=L.filter(ehTec);
+  document.getElementById('ap-sit-tec-sub').textContent = `${TC.length} lançamentos · ${kgF(K(ehTec))} kg · ${brl2(S(ehTec))} · em ordem de data`;
+  document.getElementById('ap-sit-tecido').innerHTML = `<table><thead><tr><th>Nota</th><th>Emissão</th><th>Fornecedor</th><th>Malha</th><th class="r">Quilos</th><th class="r">R$ por kg</th><th class="r">Valor</th><th>Situação</th><th>Observação</th></tr></thead><tbody>${
+      TC.map(r=>`<tr><td style="white-space:nowrap">${r.doc||'—'}</td><td style="white-space:nowrap">${r.data?dBR(r.data):'sem data'}</td><td>${r.forn||'—'}</td><td style="font-size:12px;color:var(--text2)">${r.desc||'—'}</td><td class="r">${kgF(r.kg)}</td><td class="r">${r.kg?brl2(r.v/r.kg):'—'}</td><td class="r">${brl2(r.v)}</td><td style="white-space:nowrap">${sw(r.sit)}${r.sit}</td><td style="font-size:12px;color:var(--text2)">${r.obs||''}</td></tr>`).join('')}
+      <tr style="font-weight:600;background:var(--surface2)"><td colspan="4">Soma da lista</td><td class="r">${kgF(K(ehTec))}</td><td class="r">${brl2(S(ehTec)/K(ehTec))}</td><td class="r">${brl2(S(ehTec))}</td><td colspan="2"></td></tr></tbody></table>
+    <table style="margin-top:14px"><thead><tr><th>Totais por situação</th><th class="r">Quilos</th><th class="r">Valor</th><th class="r">Itens</th></tr></thead><tbody>${
+      sits.filter(si=>TC.some(r=>r.sit===si)).map(si=>`<tr><td>${sw(si)}${si}</td><td class="r">${kgF(K(r=>ehTec(r)&&r.sit===si))}</td><td class="r">${brl2(S(r=>ehTec(r)&&r.sit===si))}</td><td class="r">${TC.filter(r=>r.sit===si && !/amostra/i.test(r.cat)).length}</td></tr>`).join('')}
+      <tr style="font-weight:600"><td>Total em tecido (fechado + aceito)</td><td></td><td class="r">${brl2(S(r=>ehTec(r)&&/fechado|aceito/i.test(r.sit)))}</td><td></td></tr>
+      <tr><td>Total em tecido, com o que falta confirmar</td><td></td><td class="r">${brl2(S(ehTec))}</td><td></td></tr>
+      <tr><td>Dinheiro, papel, cheques e jeans</td><td></td><td class="r">${brl2(S(r=>!ehTec(r)))}</td><td></td></tr>
+      <tr style="font-weight:600;background:var(--surface2)"><td>Total geral dos aportes do Samson</td><td></td><td class="r">${brl2(tot)}</td><td></td></tr></tbody></table>
+    <p class="nota">Malha e quilos das notas aceitas em 19/11: lidos nas DANFEs (02/12); quilos × preço por kg batem com o valor de cada nota. A amostra dentro das NF 23006 e 24138 entra negativa (fora do custo) e não conta como item.</p>`;
+  // dinheiro
+  const DN=L.filter(r=>!ehTec(r));
+  document.getElementById('ap-sit-din-sub').textContent = `${DN.length} lançamentos · ${brl2(S(r=>!ehTec(r)))}`;
+  document.getElementById('ap-sit-dinheiro').innerHTML = `<table><thead><tr><th>Data</th><th>Categoria</th><th>Pagamento da conta</th><th>Motivo</th><th class="r">Valor</th><th>Observação</th></tr></thead><tbody>${
+      DN.map(r=>`<tr><td style="white-space:nowrap">${r.data?dBR(r.data):'sem data'}</td><td>${r.cat.replace(/^(Dinheiro|Insumo|Mercadoria) · /,'')}</td><td>${r.forn||'—'}</td><td style="font-size:12px;color:var(--text2)">${r.desc||'—'}</td><td class="r">${brl2(r.v)}</td><td style="font-size:12px;color:var(--text2)">${r.obs||''}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="4">Total</td><td class="r">${brl2(S(r=>!ehTec(r)))}</td><td></td></tr></tfoot></table>`;
+  // 3. extrato aberto
   document.getElementById('ap-sit-sub').textContent = `${L.length} lançamentos em ordem de data · tecido com quilos, dinheiro, papel e jeans`;
-  document.getElementById('ap-sit-lista').innerHTML = `<table><thead><tr><th>Data</th><th>Tipo</th><th>Documento</th><th>Fornecedor / de → para</th><th>Descrição</th><th class="r">Quilos</th><th class="r">Valor</th><th>Situação</th></tr></thead><tbody>${
-    L.map(r=>`<tr><td style="white-space:nowrap">${r.data?dBR(r.data):'sem data'}</td><td>${r.tipo}</td><td style="white-space:nowrap">${r.doc||'—'}</td><td>${r.forn||'—'}</td><td style="font-size:12px;color:var(--text2)">${r.desc||r.cat}</td><td class="r">${r.kg?r.kg.toLocaleString('pt-BR',{maximumFractionDigits:1}):'—'}</td><td class="r">${brl2(r.v)}</td><td style="white-space:nowrap"><span class="sw" style="background:${SIT_COR(r.sit)}"></span>${r.sit}</td></tr>`).join('')}</tbody>
-    <tfoot><tr><td colspan="5">Total</td><td class="r">${soma(L,r=>r.kg).toLocaleString('pt-BR',{maximumFractionDigits:1})}</td><td class="r">${brl2(soma(L,r=>r.v))}</td><td></td></tr></tfoot></table>`;
+  document.getElementById('ap-sit-lista').innerHTML = `<table><thead><tr><th>Nº</th><th>Data</th><th>Tipo</th><th>Categoria</th><th>Documento</th><th>Fornecedor / de → para</th><th>Descrição</th><th class="r">Quilos</th><th class="r">Valor</th><th>Situação</th><th>Observação</th></tr></thead><tbody>${
+    L.map((r,i)=>`<tr><td>${i+1}</td><td style="white-space:nowrap">${r.data?dBR(r.data):'sem data'}</td><td>${r.tipo}</td><td style="font-size:12px">${r.cat}</td><td style="white-space:nowrap">${r.doc||'—'}</td><td>${r.forn||'—'}</td><td style="font-size:12px;color:var(--text2)">${r.desc||'—'}</td><td class="r">${kgF(r.kg)}</td><td class="r">${brl2(r.v)}</td><td style="white-space:nowrap">${sw(r.sit)}${r.sit}</td><td style="font-size:12px;color:var(--text2)">${r.obs||''}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="7">Total do extrato aberto</td><td class="r">${kgF(totKg)}</td><td class="r">${brl2(tot)}</td><td colspan="2"></td></tr></tfoot></table>`;
 }
 
 /* ── vendido × recebido e o caixa das lojas, pela planilha aceita em 04/12 ── */
