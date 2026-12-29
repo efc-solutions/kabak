@@ -310,6 +310,9 @@ details.como-ler p.nota{margin-top:0}
   <div class="section"><div class="section-hd"><div><div class="section-title">Aportes de tecido, nota a nota</div><div class="section-sub" id="ap-sit-tec-sub"></div></div></div><div class="table-wrap es-scroll" id="ap-sit-tecido"></div></div>
   <div class="section"><div class="section-hd"><div><div class="section-title">Aportes em dinheiro, papel e jeans</div><div class="section-sub" id="ap-sit-din-sub"></div></div></div><div class="table-wrap" id="ap-sit-dinheiro"></div></div>
   <div class="section"><div class="section-hd"><div><div class="section-title">3. Extrato aberto: um lançamento por linha</div><div class="section-sub" id="ap-sit-sub"></div></div></div><div class="table-wrap es-scroll" id="ap-sit-lista"></div></div>
+  <div class="section-hd" style="margin-top:28px"><div><div class="section-title">Aportes da casa (Jean)</div><div class="section-sub">Mão de obra e estoque das lojas · fonte: aba investimentos</div></div></div>
+  <div class="kpi-grid" id="ap-jean-kpis"></div>
+  <div class="section"><div class="section-hd"><div><div class="section-title">Lançamentos da casa</div><div class="section-sub">Em cinza, o que não entra em soma (outra base, substituído, lacuna ou proposta)</div></div></div><div class="table-wrap" id="ap-jean-lista"></div></div>
   <div id="ap-antigo" style="display:none">
   <div class="section-hd" style="margin-top:28px"><div><div class="section-title">Linha do tempo da sociedade</div><div class="section-sub">Leitura anterior, pela aba investimentos (inclui mão de obra do Jean e estoque das lojas)</div></div></div>
   <div class="kpi-grid" id="ap-kpis"><div class="loading"><span class="spinner"></span></div></div>
@@ -1116,6 +1119,27 @@ function renderAportesSamson(){
     <tfoot><tr><td colspan="7">Total do extrato aberto</td><td class="r">${kgF(totKg)}</td><td class="r">${brl2(tot)}</td><td colspan="2"></td></tr></tfoot></table>`;
 }
 
+/* ── aportes da casa (Jean): mão de obra e estoque das lojas, pela aba investimentos ── */
+function renderAportesJean(){
+  const R = invRows().filter(r=>/jean/i.test(r.origem));
+  const kp=document.getElementById('ap-jean-kpis'), el=document.getElementById('ap-jean-lista');
+  if(!R.length){ kp.innerHTML=''; el.innerHTML = pend({t:'Aportes da casa (Jean)', d:'Mão de obra apurada, parcelas pagas e estoque das lojas a custo.', dado:'A aba investimentos', quem:'Du', onde:'aba <b>investimentos</b>'}); return; }
+  const pago = r => /^kabak/i.test(r.origem) || /^pago/i.test(r.status);
+  const mo = soma(R.filter(r=>/m[aã]o de obra/i.test(r.tipo) && /apurado/i.test(r.status)), r=>r.valor);
+  const est = soma(R.filter(r=>/estoque/i.test(r.tipo) && /contado/i.test(r.status)), r=>r.valor);
+  const pg = R.filter(pago), pgT = soma(pg, r=>r.valor);
+  const moR = R.find(r=>/m[aã]o de obra/i.test(r.tipo) && /apurado/i.test(r.status)), esR = R.find(r=>/estoque/i.test(r.tipo) && /contado/i.test(r.status));
+  const kpi=(l,v,sub,cls='')=>`<div class="kpi"><span class="kpi-label">${l}</span><span class="kpi-value ${cls}">${brl(v)}</span><span class="kpi-sub">${sub}</span></div>`;
+  kp.innerHTML = kpi('Total colocado pela casa', mo+est, 'mão de obra apurada + estoque das lojas a custo')
+    + kpi('Mão de obra apurada', mo, moR?`até ${dBR(moR.data)} · ${moR.descricao.replace(/^Apuração consolidada — /,'')}`:'')
+    + kpi('Mão de obra já paga', pgT, `${pg.length} parcelas de 5 · a última em ${pg.length?dBR(pg[pg.length-1].data):'—'}`, 'es-pos')
+    + kpi('Mão de obra a pagar', mo-pgT, 'apurado menos as parcelas pagas', 'es-neg')
+    + kpi('Estoque das lojas a custo', est, esR?`contagem de ${dBR(esR.data)} · ${esR.descricao.replace(/^Contagem física a custo — /,'')}`:'');
+  el.innerHTML = `<table><thead><tr><th>Data</th><th>Origem</th><th>Tipo</th><th>Descrição</th><th class="r">Valor</th><th>Situação</th></tr></thead><tbody>${
+    R.map(r=>{ const ns = invNaoSoma(r) && !pago(r); return `<tr${ns?' style="color:var(--text3);font-style:italic"':''}><td style="white-space:nowrap">${r.data?dBR(r.data):'—'}</td><td style="white-space:nowrap">${r.origem}</td><td>${r.tipo}</td><td style="font-size:12px">${r.descricao}</td><td class="r">${r.valor?brl2(r.valor):'—'}</td><td style="white-space:nowrap">${r.status}</td></tr>`; }).join('')}</tbody></table>
+    <p class="nota">As parcelas pagas à confecção pagam a mão de obra apurada; o que falta pagar está no passivo, na aba Financeiro. A montagem das lojas e o crescimento do estoque entre 11/06 e 31/08 seguem como lacuna, fora dos totais. Painel gerencial: não é acerto entre os sócios.</p>`;
+}
+
 /* ── vendido × recebido e o caixa das lojas, pela planilha aceita em 04/12 ── */
 function renderVendidoRecebido(){
   const el=document.getElementById('fin-vr'), ch=document.getElementById('fin-vr-ch');
@@ -1157,6 +1181,7 @@ function renderCaixaLojas(){
 }
 function renderAportes(){
   try{ renderAportesSamson(); }catch(e){ console.error('aportes-samson', e); }
+  try{ renderAportesJean(); }catch(e){ console.error('aportes-jean', e); }
   return; // a leitura antiga (aba investimentos, R$ 1.839.936 do Samson) saiu da página: a página segue só a planilha apresentada ao Samson
   const R = invRows();
   const ehPgto = r => /pagamento/i.test(r.tipo) || /→|->/.test(r.origem||'');   // pagamento da Kabak a um sócio não é aporte
