@@ -310,6 +310,7 @@ details.como-ler p.nota{margin-top:0}
   <div class="section"><div class="section-hd"><div><div class="section-title">Aportes de tecido, nota a nota</div><div class="section-sub" id="ap-sit-tec-sub"></div></div></div><div class="table-wrap es-scroll" id="ap-sit-tecido"></div></div>
   <div class="section"><div class="section-hd"><div><div class="section-title">Aportes em dinheiro, papel e jeans</div><div class="section-sub" id="ap-sit-din-sub"></div></div></div><div class="table-wrap" id="ap-sit-dinheiro"></div></div>
   <div class="section"><div class="section-hd"><div><div class="section-title">3. Extrato aberto: um lançamento por linha</div><div class="section-sub" id="ap-sit-sub"></div></div></div><div class="table-wrap es-scroll" id="ap-sit-lista"></div></div>
+  <div id="ap-antigo" style="display:none">
   <div class="section-hd" style="margin-top:28px"><div><div class="section-title">Linha do tempo da sociedade</div><div class="section-sub">Leitura anterior, pela aba investimentos (inclui mão de obra do Jean e estoque das lojas)</div></div></div>
   <div class="kpi-grid" id="ap-kpis"><div class="loading"><span class="spinner"></span></div></div>
   <div class="two-col">
@@ -319,6 +320,7 @@ details.como-ler p.nota{margin-top:0}
   <div class="section"><div class="section-hd"><div><div class="section-title">Aportado × utilizado</div><div class="section-sub">Quanto de cada aporte já virou produto vendido ou foi consumido</div></div></div><div id="ap-uso"></div></div>
   <div id="ap-saldo" style="display:none"></div>
   <div class="section"><div class="section-hd"><div><div class="section-title">Linha do tempo dos aportes</div><div class="section-sub">Valores em cinza não entram em soma (estão dentro de outro total, são lacuna ou registro). Pagamentos da Kabak a um sócio aparecem na lista, mas não contam como aporte</div></div></div><div class="table-wrap es-scroll" id="ap-tabela"></div></div>
+  </div>
 </div>
 
 <!-- PRODUÇÃO -->
@@ -1155,6 +1157,7 @@ function renderCaixaLojas(){
 }
 function renderAportes(){
   try{ renderAportesSamson(); }catch(e){ console.error('aportes-samson', e); }
+  return; // a leitura antiga (aba investimentos, R$ 1.839.936 do Samson) saiu da página: a página segue só a planilha apresentada ao Samson
   const R = invRows();
   const ehPgto = r => /pagamento/i.test(r.tipo) || /→|->/.test(r.origem||'');   // pagamento da Kabak a um sócio não é aporte
   const pg = R.filter(ehPgto), pgPago = pg.filter(r=>/^pago/i.test(r.status)), pgAberto = pg.filter(r=>/pagar|aberto|previst/i.test(r.status));
