@@ -299,7 +299,10 @@ details.como-ler p.nota{margin-top:0}
 <div class="tab-panel active" id="tab-aportes">
   <div class="ph"><div class="ph-left"><span class="eyebrow">Sociedade</span><h1 class="ph-title">Aportes</h1>
     <p class="ph-sub">Capital, tecido, mão de obra e estoque: o que cada lado colocou, o que já foi usado</p></div></div>
+  <div class="section-sub" style="margin:4px 0 8px;font-weight:600;color:var(--text2)">Samson</div>
   <div class="kpi-grid" id="ap-sit-kpis"></div>
+  <div class="section-sub" style="margin:14px 0 8px;font-weight:600;color:var(--text2)">Casa (Jean)</div>
+  <div class="kpi-grid" id="ap-jean-kpis"></div>
   <p class="nota" id="ap-sit-legenda" style="margin:-4px 0 18px"></p>
   <div class="section"><div class="section-hd"><div><div class="section-title">1. Consolidado por categoria</div><div class="section-sub">Planilha de aportes apresentada ao Samson (04/12) · fonte: aba aportes-samson</div></div></div><div class="table-wrap" id="ap-sit-resumo"></div></div>
   <div class="two-col">
@@ -310,8 +313,7 @@ details.como-ler p.nota{margin-top:0}
   <div class="section"><div class="section-hd"><div><div class="section-title">Aportes de tecido, nota a nota</div><div class="section-sub" id="ap-sit-tec-sub"></div></div></div><div class="table-wrap es-scroll" id="ap-sit-tecido"></div></div>
   <div class="section"><div class="section-hd"><div><div class="section-title">Aportes em dinheiro, papel e jeans</div><div class="section-sub" id="ap-sit-din-sub"></div></div></div><div class="table-wrap" id="ap-sit-dinheiro"></div></div>
   <div class="section"><div class="section-hd"><div><div class="section-title">3. Extrato aberto: um lançamento por linha</div><div class="section-sub" id="ap-sit-sub"></div></div></div><div class="table-wrap es-scroll" id="ap-sit-lista"></div></div>
-  <div class="section-hd" style="margin-top:28px"><div><div class="section-title">Aportes da casa (Jean)</div><div class="section-sub">Mão de obra e estoque das lojas · fonte: aba investimentos</div></div></div>
-  <div class="kpi-grid" id="ap-jean-kpis"></div>
+  <div class="section-hd" style="margin-top:28px"><div><div class="section-title">Aportes da casa (Jean)</div><div class="section-sub">Mão de obra, parcelas pagas e estoque das lojas · fonte: aba investimentos</div></div></div>
   <div class="section"><div class="section-hd"><div><div class="section-title">Lançamentos da casa</div><div class="section-sub">Em cinza, o que não entra em soma (outra base, substituído, lacuna ou proposta)</div></div></div><div class="table-wrap" id="ap-jean-lista"></div></div>
   <div id="ap-antigo" style="display:none">
   <div class="section-hd" style="margin-top:28px"><div><div class="section-title">Linha do tempo da sociedade</div><div class="section-sub">Leitura anterior, pela aba investimentos (inclui mão de obra do Jean e estoque das lojas)</div></div></div>
@@ -1130,11 +1132,11 @@ function renderAportesJean(){
   const pg = R.filter(pago), pgT = soma(pg, r=>r.valor);
   const moR = R.find(r=>/m[aã]o de obra/i.test(r.tipo) && /apurado/i.test(r.status)), esR = R.find(r=>/estoque/i.test(r.tipo) && /contado/i.test(r.status));
   const kpi=(l,v,sub,cls='')=>`<div class="kpi"><span class="kpi-label">${l}</span><span class="kpi-value ${cls}">${brl(v)}</span><span class="kpi-sub">${sub}</span></div>`;
-  kp.innerHTML = kpi('Total colocado pela casa', mo+est, 'mão de obra apurada + estoque das lojas a custo')
-    + kpi('Mão de obra apurada', mo, moR?`até ${dBR(moR.data)} · ${moR.descricao.replace(/^Apuração consolidada — /,'')}`:'')
-    + kpi('Mão de obra já paga', pgT, `${pg.length} parcelas de 5 · a última em ${pg.length?dBR(pg[pg.length-1].data):'—'}`, 'es-pos')
-    + kpi('Mão de obra a pagar', mo-pgT, 'apurado menos as parcelas pagas', 'es-neg')
-    + kpi('Estoque das lojas a custo', est, esR?`contagem de ${dBR(esR.data)} · ${esR.descricao.replace(/^Contagem física a custo — /,'')}`:'');
+  kp.innerHTML = kpi('Total geral dos aportes da casa (Jean)', mo+est, `mão de obra apurada + estoque das lojas a custo · ${R.length} lançamentos de ${dBR(R[0].data)} a ${dBR(R[R.length-1].data)}`)
+    + kpi('Mão de obra apurada', mo, moR?`até ${dBR(moR.data)} · 72.230 peças · ${pct(mo,mo+est)} do total`.replace('72.230 peças',(moR.descricao.match(/[\d.]+ peças/)||[''])[0]):'')
+    + kpi('Mão de obra já paga', pgT, `${pg.length} parcelas de 5 · a última em ${pg.length?dBR(pg[pg.length-1].data):'—'} · ${pct(pgT,mo)} da mão de obra`, 'es-pos')
+    + kpi('Mão de obra a pagar', mo-pgT, `apurado menos as parcelas pagas · ${pct(mo-pgT,mo)} da mão de obra`, 'es-neg')
+    + kpi('Estoque das lojas a custo', est, esR?`contagem de ${dBR(esR.data)} · ${(esR.descricao.match(/[\d.]+ peças/)||[''])[0]} · ${pct(est,mo+est)} do total`:'');
   el.innerHTML = `<table><thead><tr><th>Data</th><th>Origem</th><th>Tipo</th><th>Descrição</th><th class="r">Valor</th><th>Situação</th></tr></thead><tbody>${
     R.map(r=>{ const ns = invNaoSoma(r) && !pago(r); return `<tr${ns?' style="color:var(--text3);font-style:italic"':''}><td style="white-space:nowrap">${r.data?dBR(r.data):'—'}</td><td style="white-space:nowrap">${r.origem}</td><td>${r.tipo}</td><td style="font-size:12px">${r.descricao}</td><td class="r">${r.valor?brl2(r.valor):'—'}</td><td style="white-space:nowrap">${r.status}</td></tr>`; }).join('')}</tbody></table>
     <p class="nota">As parcelas pagas à confecção pagam a mão de obra apurada; o que falta pagar está no passivo, na aba Financeiro. A montagem das lojas e o crescimento do estoque entre 11/06 e 31/08 seguem como lacuna, fora dos totais. Painel gerencial: não é acerto entre os sócios.</p>`;
