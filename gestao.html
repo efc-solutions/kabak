@@ -302,7 +302,7 @@ details.como-ler p.nota{margin-top:0}
   <div class="ph"><div class="ph-left"><span class="eyebrow">Sociedade</span><h1 class="ph-title">Aportes</h1>
     <p class="ph-sub">Capital, tecido, mão de obra e estoque: o que cada lado colocou, o que já foi usado</p></div></div>
   <div class="section-sub" style="margin:4px 0 8px;font-weight:600;color:var(--text2)">Samson</div>
-  <div class="kpi-grid" id="ap-sit-kpis"></div>
+  <div class="kpi-grid" id="ap-sit-kpis"><div class="loading"><span class="spinner"></span></div></div>
   <div class="section-sub" style="margin:14px 0 8px;font-weight:600;color:var(--text2)">Casa (Jean)</div>
   <div class="kpi-grid" id="ap-jean-kpis"></div>
   <p class="nota" id="ap-sit-legenda" style="margin:-4px 0 18px"></p>
@@ -395,7 +395,7 @@ details.como-ler p.nota{margin-top:0}
   <div class="ph"><div class="ph-left"><span class="eyebrow">Vendas</span><h1 class="ph-title">Produto</h1>
     <p class="ph-sub">O que mais vende em cada canal, em peças e em valor</p></div></div>
   <div class="mes-sel" id="prod-meses" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px"></div>
-  <div class="kpi-grid" id="prod-kpis"></div>
+  <div class="kpi-grid" id="prod-kpis"><div class="loading"><span class="spinner"></span></div></div>
   <div class="section"><div class="section-hd"><div><div class="section-title">Os mais vendidos, todos os canais com relatório</div><div class="section-sub" id="prod-top-sub"></div></div></div><div class="hbar-wrap" id="prod-top"></div></div>
   <div id="prod-canais" class="two-col"></div>
   <div class="section"><div class="section-hd"><div><div class="section-title">Produtos por canal</div><div class="section-sub">Peças e valor de cada produto em cada canal · fonte: aba itens-vendidos</div></div></div><div class="table-wrap es-scroll" id="prod-tabela"></div></div>
@@ -440,7 +440,7 @@ details.como-ler p.nota{margin-top:0}
 <div class="tab-panel" id="tab-rh">
   <div class="ph"><div class="ph-left"><span class="eyebrow">Pessoas</span><h1 class="ph-title">RH</h1>
     <p class="ph-sub">Salários, pró-labore, domingos, freelas e encargos, pelo que foi pago em cada mês</p></div></div>
-  <div class="kpi-grid" id="rh-kpis"></div>
+  <div class="kpi-grid" id="rh-kpis"><div class="loading"><span class="spinner"></span></div></div>
   <div class="section"><div class="section-hd"><div><div class="section-title">Pago com pessoal, mês a mês</div><div class="section-sub">Pelas três fontes de pagamento: conta da Kabak (Itaú), contas das lojas (Banco do Brasil) e dinheiro do caixa das lojas</div></div></div><div class="table-wrap" id="rh-mes"></div></div>
   <div class="two-col">
     <div class="section"><div class="section-hd"><div><div class="section-title" id="rh-tipo-tit">Por tipo</div></div></div><div class="hbar-wrap" id="rh-tipo"></div></div>
@@ -1189,7 +1189,8 @@ function renderProduto(){
     + kpi('Produtos diferentes', inteiro(prods.length), 'nomes distintos no relatório de itens') + kpi('Mais vendido', top[0]?inteiro(top[0].q)+' peças':'—', top[0]?top[0].prod:'');
   document.getElementById('prod-top-sub').textContent = `${mesLbl(sel)} · top 15 em peças · ${semItens.length?'sem relatório de itens: '+semItens.join(', '):'todos os canais com venda têm relatório'}`;
   hBars('prod-top', top.slice(0,15).map(x=>({label:x.prod, value:x.q, fmt:inteiro(x.q)+' peças · '+brl(x.v)})));
-  document.getElementById('prod-canais').innerHTML = canais.map((c,i)=>`<div class="section"><div class="section-hd"><div><div class="section-title">${c}</div><div class="section-sub">${inteiro(soma(M.filter(r=>r.canal===c),r=>r.q))} peças · ${brl(soma(M.filter(r=>r.canal===c),r=>r.v))} · top 10</div></div></div><div class="hbar-wrap" id="prod-c${i}"></div></div>`).join('');
+  const cob=c=>{ const pm=(T.pecas||[]).find(r=>normMes(r.mes)===sel && (r.canal||'').trim()===c); const vm=VM.find(x=>x.mes===sel && (x.canal===c || (/site/i.test(c)&&/site/i.test(x.canal)))); const pi=pm?num(pm.pedidos):0, pt=vm?vm.pedidos:0; const per=pm&&(pm.fonte||'').match(/(até|desde) \d[^\s,;)]*/); return (pi&&pt&&pi<pt*0.95)?`<span class="es-neg">itens de ${inteiro(pi)} dos ${inteiro(pt)} pedidos do mês${per?' ('+per[0]+')':''}</span> · `:''; };
+  document.getElementById('prod-canais').innerHTML = canais.map((c,i)=>`<div class="section"><div class="section-hd"><div><div class="section-title">${c}</div><div class="section-sub">${cob(c)}${inteiro(soma(M.filter(r=>r.canal===c),r=>r.q))} peças · ${brl(soma(M.filter(r=>r.canal===c),r=>r.v))} · top 10</div></div></div><div class="hbar-wrap" id="prod-c${i}"></div></div>`).join('');
   canais.forEach((c,i)=>hBars('prod-c'+i, agg(M.filter(r=>r.canal===c)).slice(0,10).map(x=>({label:x.prod, value:x.q, fmt:inteiro(x.q)+' · '+brl(x.v)}))));
   const linhas=top.map(x=>({...x, por:Object.fromEntries(canais.map(c=>[c, M.filter(r=>r.canal===c&&kN(r.prod)===x.k)]))}));
   document.getElementById('prod-tabela').innerHTML = `<table><thead><tr><th>Produto</th>${canais.map(c=>`<th class="r">${c} · peças</th>`).join('')}<th class="r">Total · peças</th><th class="r">Valor</th><th class="r">% das peças</th></tr></thead><tbody>${
@@ -1897,7 +1898,7 @@ function renderBalanco(){
 
 /* ── Resultado: faturamento, despesas, lucro, custos fixos e custo por peça ── */
 function renderResultado(){
-  const el = document.getElementById('res-corpo'); const VM = vendasMesCanal(), P = pecasRows();
+  const el = document.getElementById('res-corpo'); const VM0 = vendasMesCanal(), VM = VM0.filter(x=>!/mercado ?livre/i.test(x.canal)), P = pecasRows();
   const mesesCF = [...new Set(CUSTOS.map(c=>c.mes).filter(Boolean))].sort();
   const mesAt = esHoje().slice(0,7), opcoes = mesesCF.length ? [...new Set([...mesesCF, ...mesesDe(vendasCanais()).filter(m=>m>=mesesCF[0] && m<=mesAt)])].sort() : [];
   if(!window.RES_MES || !opcoes.includes(window.RES_MES)) window.RES_MES = opcoes[opcoes.length-1];
@@ -1918,6 +1919,7 @@ function renderResultado(){
   const semCanais = [...new Set(VM.filter(x=>x.mes===ref && x.total>0).map(x=>x.canal))].filter(c=> /site/i.test(c) ? !pcSite : !P.some(r=>r.mes===ref && r.canal===c));
   const parciais = (T.pecas||[]).filter(r=>normMes(r.mes)===ref && /(até|desde) \d/.test(r.fonte||'')).map(r=>(r.canal||'').trim()+' '+(r.fonte.match(/(até|desde) \d[^\s,;)]*/)||[''])[0]);
   const cmvSem = (semV > 0.03*fat && cobertoV>0) ? semV*(cmvDoc/cobertoV) : 0, cmv = cmvDoc + cmvSem;
+  const fatML = soma(VM0.filter(x=>x.mes===ref && /mercado ?livre/i.test(x.canal)),x=>x.total);
   const fatSh = soma(VM.filter(x=>x.mes===ref && /shopee/i.test(x.canal)),x=>x.total), pcSh = (P.find(r=>r.mes===ref&&/shopee/i.test(r.canal))||{}).pecas||0, taxa = 0.20*fatSh + 4*pcSh;
   const midiaCt = FIN.ok ? soma((FIN.lanc||[]).filter(l=>l.tipo==='saida' && (l.comp||(l.data||'').slice(0,7))===ref && /an[uú]ncio|tr[aá]fego/i.test(l.categoria||'')), l=>l.valor) : 0;
   const diasMes = new Date(+ref.slice(0,4), +ref.slice(5,7), 0).getDate(), diaAt = parcial && ultVenda ? +ultVenda.slice(8,10) : diasMes, fatorCF = parcial && cfRef ? diaAt/diasMes : 1;
@@ -1937,7 +1939,7 @@ function renderResultado(){
   const desp = cfT+contaK+midiaT+imp+fre+taxa, lucro = fat-cmv-desp;
   const fonteCt = usaCt ? 'controle de contas da Kris' : 'extrato Itaú';
   const linhas = [
-    ['Faturamento', fat, `todas as vendas do mês · site ${brl(fatSite)}`, 'tot'],
+    ['Faturamento', fat, `lojas, site e Shopee · site ${brl(fatSite)}${fatML?` · sem o Mercado Livre (${brl(fatML)}), que entra quando tiver comissão, frete e custo das peças`:''}`, 'tot'],
     ['(−) Custo das peças contadas', -cmvDoc, `lojas e marketplaces: ${inteiro(pc)} peças × ${brl2(CUSTO_PECA)} · site: ${inteiro(pcSite)} itens × ${brl2(CUSTO_PECA_NOVA)} · cobrem ${brl(cobertoV)} das vendas`, ''],
     ...(cmvSem ? [['(−) Custo das peças sem contagem (estimado)', -cmvSem, `${brl(semV)} de vendas sem peças contadas${semCanais.length?' ('+semCanais.join(', ')+')':''}${parciais.length?' · itens parciais: '+parciais.join(', '):''} · mesmo custo por real das vendas contadas`, '']] : []),
     ['(−) Custos fixos', -cfT, parcial && cfRef ? `${diaAt} de ${diasMes} dias do mês: ${brl(cfMes)} × ${diaAt}/${diasMes} (custos de ${mesLbl(mesCF)} como referência)` : (!cfRef && ref>='2026-12') ? 'pagos pelas contas das lojas no Banco do Brasil (planilhas de pagamentos da Kris, aba custos-fixos)' : cfRef ? `os de ${mesLbl(mesCF)} como referência (o mês ainda não tem custos fixos lançados)` : 'aba custos-fixos: lojas e geral (agência, pró-labore, equipe, contador, sistemas)', ''],
@@ -1958,7 +1960,7 @@ function renderResultado(){
   const rotMes = mesLbl(ref)+(parcial?` · parcial, até ${ultVenda?dBR(ultVenda).slice(0,5):'hoje'}`:'');
   el.innerHTML = `<div class="filter-bar" style="margin-bottom:14px">${opcoes.map(m=>`<button class="pill${m===ref?' active':''}" onclick="window.RES_MES='${m}';RENDER.resultado()">${mesLbl(m)}${m===mesAt?' (parcial)':''}</button>`).join('')}</div>
     <div class="kpi-grid">
-      <div class="kpi"><span class="kpi-label">Faturamento · ${rotMes}</span><span class="kpi-value">${brl(fat)}</span><span class="kpi-sub">${inteiro(pc)} peças contadas nas lojas e marketplaces · ${inteiro(pcSite)} itens no site</span></div>
+      <div class="kpi"><span class="kpi-label">Faturamento · ${rotMes}</span><span class="kpi-value">${brl(fat)}</span><span class="kpi-sub">lojas, site e Shopee${fatML?` · fora o Mercado Livre (${brl(fatML)})`:''} · ${inteiro(pc)} peças contadas nas lojas · ${inteiro(pcSite)} itens no site</span></div>
       <div class="kpi"><span class="kpi-label">Despesas</span><span class="kpi-value">${brl(desp)}</span><span class="kpi-sub">lojas ${brl(cfT)}${usaContaK?` · conta da Kabak ${brl(contaK)}`:''} · mídia ${brl(midiaT)} · impostos, frete e comissão ${brl(imp+fre+taxa)}</span></div>
       <div class="kpi"><span class="kpi-label">Custo das peças vendidas</span><span class="kpi-value">${brl(cmv)}</span><span class="kpi-sub">contadas ${brl(cmvDoc)}${cmvSem?` · sem contagem, estimado ${brl(cmvSem)}`:''}</span></div>
       <div class="kpi"><span class="kpi-label">Lucro do mês · parcial</span><span class="kpi-value ${lucro>=0?'es-pos':'es-neg'}">${brl(lucro)}</span><span class="kpi-sub">margem ${pct(lucro,fat)} · parcial: o custo das peças é estimado</span></div>
